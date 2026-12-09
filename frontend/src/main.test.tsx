@@ -215,3 +215,47 @@ describe('calculation result rendering', () => {
     expect(bar?.getAttribute('style')).not.toContain('NaN')
   })
 })
+
+describe('registration password policy', () => {
+  function fill(email: string, password: string) {
+    fireEvent.change(screen.getByRole('textbox', { name: 'Email address' }), { target: { value: email } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } })
+  }
+
+  it('shows each requirement and marks them as met while typing', () => {
+    render(<AuthDialog mode="register" onClose={vi.fn()} onSuccess={vi.fn()} />)
+    const rules = screen.getByRole('list', { name: 'Password requirements' })
+    expect(rules.querySelectorAll('li.met').length).toBe(0)
+    fill('person@example.test', 'abcdefgh')
+    expect(rules.querySelectorAll('li.met').length).toBe(1)
+    fill('person@example.test', 'Abcdef1!')
+    expect(rules.querySelectorAll('li.met').length).toBe(4)
+  })
+
+  it.each(['Abc1!', 'abcdefg1!', 'Abcdefgh!', 'Abcdefgh1'])('blocks registration with weak password %s', (weak) => {
+    render(<AuthDialog mode="register" onClose={vi.fn()} onSuccess={vi.fn()} />)
+    fill('person@example.test', weak)
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    expect(screen.getByRole('alert').textContent).toMatch(/meets every requirement/)
+    expect(api.register).not.toHaveBeenCalled()
+  })
+
+  it('submits a password that satisfies the policy', async () => {
+    vi.mocked(api.register).mockResolvedValue(user)
+    const onSuccess = vi.fn()
+    render(<AuthDialog mode="register" onClose={vi.fn()} onSuccess={onSuccess} />)
+    fill('person@example.test', 'Abcdef1!')
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(user))
+    expect(api.register).toHaveBeenCalledWith('person@example.test', 'Abcdef1!')
+  })
+
+  it('does not apply the policy at sign-in so existing accounts still work', async () => {
+    vi.mocked(api.login).mockResolvedValue(user)
+    render(<AuthDialog mode="login" onClose={vi.fn()} onSuccess={vi.fn()} />)
+    expect(screen.queryByRole('list', { name: 'Password requirements' })).toBeNull()
+    fill('person@example.test', 'old-long-lowercase-password')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(api.login).toHaveBeenCalledWith('person@example.test', 'old-long-lowercase-password'))
+  })
+})

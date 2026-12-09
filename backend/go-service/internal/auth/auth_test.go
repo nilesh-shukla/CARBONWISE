@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"strings"
 	"testing"
 	"time"
 
@@ -12,15 +13,41 @@ func testManager() *Manager {
 	return NewManager(appconfig.Config{JWTSecret: "0123456789abcdef0123456789abcdef", JWTIssuer: "issuer", JWTAudience: "audience", AccessTokenTTL: time.Minute})
 }
 func TestPasswordHashAndVerify(t *testing.T) {
-	hash, e := HashPassword("correct horse battery staple")
+	hash, e := HashPassword("Correct horse battery staple 9!")
 	if e != nil {
 		t.Fatal(e)
 	}
-	if !VerifyPassword(hash, "correct horse battery staple") {
+	if !VerifyPassword(hash, "Correct horse battery staple 9!") {
 		t.Fatal("valid password rejected")
 	}
 	if VerifyPassword(hash, "wrong password value") {
 		t.Fatal("wrong password accepted")
+	}
+}
+func TestPasswordPolicy(t *testing.T) {
+	valid := []string{"Abcdef1!", "Passw0rd#", "Ünïcødé9?", "Long Passphrase 2026 ok?"}
+	for _, p := range valid {
+		if e := ValidatePasswordPolicy(p); e != nil {
+			t.Errorf("ValidatePasswordPolicy(%q) = %v, want nil", p, e)
+		}
+	}
+	invalid := map[string]string{
+		"Abcde1!":                  "at least 8 characters", // 7 chars
+		"abcdefg1!":                "an uppercase letter",
+		"Abcdefgh!":                "a number",
+		"Abcdefgh1":                "a special character",
+		"Abcdefg1 ":                "a special character", // whitespace is not special
+		"short":                    "at least 8 characters, an uppercase letter, a number, a special character",
+		strings.Repeat("Aa1!", 33): "at most 128 bytes",
+	}
+	for p, want := range invalid {
+		e := ValidatePasswordPolicy(p)
+		if e == nil || !strings.Contains(e.Error(), want) {
+			t.Errorf("ValidatePasswordPolicy(%q) = %v, want error containing %q", p, e, want)
+		}
+	}
+	if _, e := HashPassword("abcdefgh"); e == nil {
+		t.Error("HashPassword accepted a password that violates the policy")
 	}
 }
 func TestAccessTokenClaimsAndTampering(t *testing.T) {
