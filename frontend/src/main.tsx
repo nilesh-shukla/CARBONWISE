@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AnimatePresence } from 'framer-motion'
-import { BarChart3, CircleUserRound, Gauge, Leaf, LogOut, Menu, Sparkles, X } from 'lucide-react'
+import { Leaf } from 'lucide-react'
 import { api, User, refresh } from './api'
 import { Landing } from './Landing'
 import { Dashboard } from './Dashboard'
@@ -11,6 +11,7 @@ export { ResultCard } from './Calculator'
 import { History } from './History'
 export { History } from './History'
 import { Settings } from './Settings'
+import { AppHeader, Sidebar, initialCollapsed, saveCollapsed, type WorkspaceView } from './Shell'
 export { AuthDialog } from './AuthDialog'
 import './styles.css';
 import './overrides.css'
@@ -65,10 +66,12 @@ export function App() {
 
 export function Workspace({ user, view, setView, onLogout, logoutError, mobileOpen, setMobileOpen }: { user: User; view: View; setView: (v: View) => void; onLogout: () => Promise<void>; logoutError: string; mobileOpen: boolean; setMobileOpen: (v: boolean) => void }) {
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 800px)').matches === true)
+  const [collapsed, setCollapsed] = useState(initialCollapsed)
   const sidebarRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const wasMobileOpen = useRef(false)
   const sidebarHidden = isMobile && !mobileOpen
+  const page: WorkspaceView = view === 'home' ? 'dashboard' : view
   useEffect(() => {
     if (!window.matchMedia) return
     const media = window.matchMedia('(max-width: 800px)')
@@ -80,12 +83,28 @@ export function Workspace({ user, view, setView, onLogout, logoutError, mobileOp
     return () => media.removeEventListener('change', updateLayout)
   }, [setMobileOpen])
   useEffect(() => {
-    if (isMobile && mobileOpen) sidebarRef.current?.querySelector<HTMLButtonElement>('.nav-item')?.focus()
+    if (isMobile && mobileOpen) sidebarRef.current?.querySelector<HTMLButtonElement>('.sb-item')?.focus()
     else if (isMobile && wasMobileOpen.current) menuButtonRef.current?.focus()
     wasMobileOpen.current = isMobile && mobileOpen
   }, [isMobile, mobileOpen])
-  return <div className="app-shell"><aside ref={sidebarRef} id="workspace-sidebar" aria-hidden={sidebarHidden} {...(sidebarHidden ? { inert: '' } : {})} className={mobileOpen ? 'sidebar open' : 'sidebar'}><div className="side-brand"><a className="brand" href="#"><span className="brand-mark"><Leaf size={18} /></span>CARBON<span>WISE</span></a><button className="close mobile-close" aria-label="Close navigation menu" onClick={() => setMobileOpen(false)}><X size={18} /></button></div><p className="nav-label">Workspace</p><Nav icon={<Gauge />} label="Overview" active={view === 'dashboard'} onClick={() => setView('dashboard')} /><Nav icon={<Sparkles />} label="New calculation" active={view === 'calculator'} onClick={() => setView('calculator')} /><Nav icon={<BarChart3 />} label="History" active={view === 'history'} onClick={() => setView('history')} /><p className="nav-label account-label">Account</p><Nav icon={<CircleUserRound />} label="Settings" active={view === 'settings'} onClick={() => setView('settings')} /><button className="logout" onClick={() => { void onLogout() }}><LogOut size={17} /> Sign out</button><div className="side-note"><Leaf size={16} /><span>Small changes become meaningful when you can see them.</span></div></aside><main className="workspace"><header className="app-header"><button ref={menuButtonRef} className="menu-button" aria-label="Open navigation menu" aria-controls="workspace-sidebar" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Menu /></button><div><p className="eyebrow">Personal workspace</p><h1>{view === 'dashboard' ? 'Overview' : view === 'calculator' ? 'New calculation' : view === 'history' ? 'Calculation history' : 'Account settings'}</h1></div><div className="user-chip"><span>{user.email.slice(0, 1).toUpperCase()}</span>{user.email}</div></header><div className="content">{logoutError && <div className="error" role="alert">{logoutError}</div>}<AnimatePresence mode="wait">{view === 'dashboard' && <Dashboard key="dash" setView={setView} />}{view === 'calculator' && <Calculator key="calc" setView={setView} />}{view === 'history' && <History key="history" setView={setView} />}{view === 'settings' && <Settings key="settings" user={user} onLogout={onLogout} />}</AnimatePresence></div></main></div>
+  useEffect(() => {
+    if (!(isMobile && mobileOpen)) return
+    function onKey(event: KeyboardEvent) { if (event.key === 'Escape') setMobileOpen(false) }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [isMobile, mobileOpen, setMobileOpen])
+  function toggleCollapsed() {
+    setCollapsed((value) => { saveCollapsed(!value); return !value })
+  }
+  return <div className="app-shell">
+    <Sidebar ref={sidebarRef} view={page} setView={setView} onLogout={onLogout} collapsed={collapsed && !isMobile} onToggleCollapsed={toggleCollapsed} hidden={sidebarHidden} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+    {isMobile && mobileOpen && <div className="sb-backdrop" aria-hidden="true" onClick={() => setMobileOpen(false)} />}
+    <main className="workspace">
+      <AppHeader view={page} user={user} mobileOpen={mobileOpen} onOpenMenu={() => setMobileOpen(true)} menuButtonRef={menuButtonRef} onSettings={() => setView('settings')} onLogout={onLogout} />
+      <div className="content">{logoutError && <div className="error" role="alert">{logoutError}</div>}<AnimatePresence mode="wait">{view === 'dashboard' && <Dashboard key="dash" setView={setView} />}{view === 'calculator' && <Calculator key="calc" setView={setView} />}{view === 'history' && <History key="history" setView={setView} />}{view === 'settings' && <Settings key="settings" user={user} onLogout={onLogout} />}</AnimatePresence></div>
+    </main>
+  </div>
 }
-function Nav({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) { return <button className={active ? 'nav-item active' : 'nav-item'} onClick={onClick}>{icon}<span>{label}</span>{active && <span className="active-dot" />}</button> }
+
 const rootElement = document.getElementById('root')
 if (rootElement) createRoot(rootElement).render(<React.StrictMode><App /></React.StrictMode>)
