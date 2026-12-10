@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AnimatePresence } from 'framer-motion'
-import { Leaf } from 'lucide-react'
+import { Leaf, LogOut } from 'lucide-react'
 import { api, User, refresh } from './api'
 import { Landing } from './Landing'
 import { Dashboard } from './Dashboard'
@@ -11,6 +11,7 @@ export { ResultCard } from './Calculator'
 import { History } from './History'
 export { History } from './History'
 import { Settings } from './Settings'
+import { ConfirmDialog } from './ConfirmDialog'
 import { AppHeader, Sidebar, initialCollapsed, saveCollapsed, type WorkspaceView } from './Shell'
 export { AuthDialog } from './AuthDialog'
 import './styles.css';
@@ -67,6 +68,9 @@ export function App() {
 export function Workspace({ user, view, setView, onLogout, logoutError, mobileOpen, setMobileOpen }: { user: User; view: View; setView: (v: View) => void; onLogout: () => Promise<void>; logoutError: string; mobileOpen: boolean; setMobileOpen: (v: boolean) => void }) {
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 800px)').matches === true)
   const [collapsed, setCollapsed] = useState(initialCollapsed)
+  const [confirmingLogout, setConfirmingLogout] = useState(false)
+  // Every sign-out entry point asks first; only the dialog calls onLogout.
+  const requestLogout = async () => { setMobileOpen(false); setConfirmingLogout(true) }
   const sidebarRef = useRef<HTMLElement>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const wasMobileOpen = useRef(false)
@@ -97,12 +101,19 @@ export function Workspace({ user, view, setView, onLogout, logoutError, mobileOp
     setCollapsed((value) => { saveCollapsed(!value); return !value })
   }
   return <div className="app-shell">
-    <Sidebar ref={sidebarRef} view={page} setView={setView} onLogout={onLogout} collapsed={collapsed && !isMobile} onToggleCollapsed={toggleCollapsed} hidden={sidebarHidden} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+    <Sidebar ref={sidebarRef} view={page} setView={setView} onLogout={requestLogout} collapsed={collapsed && !isMobile} onToggleCollapsed={toggleCollapsed} hidden={sidebarHidden} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
     {isMobile && mobileOpen && <div className="sb-backdrop" aria-hidden="true" onClick={() => setMobileOpen(false)} />}
     <main className="workspace">
-      <AppHeader view={page} user={user} mobileOpen={mobileOpen} onOpenMenu={() => setMobileOpen(true)} menuButtonRef={menuButtonRef} onSettings={() => setView('settings')} onLogout={onLogout} />
-      <div className="content">{logoutError && <div className="error" role="alert">{logoutError}</div>}<AnimatePresence mode="wait">{view === 'dashboard' && <Dashboard key="dash" setView={setView} />}{view === 'calculator' && <Calculator key="calc" setView={setView} />}{view === 'history' && <History key="history" setView={setView} />}{view === 'settings' && <Settings key="settings" user={user} onLogout={onLogout} />}</AnimatePresence></div>
+      <AppHeader view={page} user={user} mobileOpen={mobileOpen} onOpenMenu={() => setMobileOpen(true)} menuButtonRef={menuButtonRef} onSettings={() => setView('settings')} onLogout={requestLogout} />
+      <div className="content">{logoutError && <div className="error" role="alert">{logoutError}</div>}<AnimatePresence mode="wait">{view === 'dashboard' && <Dashboard key="dash" setView={setView} />}{view === 'calculator' && <Calculator key="calc" setView={setView} />}{view === 'history' && <History key="history" setView={setView} />}{view === 'settings' && <Settings key="settings" user={user} onLogout={requestLogout} />}</AnimatePresence></div>
     </main>
+    <AnimatePresence>
+      {confirmingLogout && <ConfirmDialog key="logout" tone="danger" icon={<LogOut size={22} />} title="Sign out of CarbonWise?"
+        description={<p>You’ll need to sign in again to see your workspace. Your saved calculations stay in your account.</p>}
+        confirmLabel="Sign out" busyLabel="Signing out…"
+        onCancel={() => setConfirmingLogout(false)}
+        onConfirm={async () => { await onLogout(); setConfirmingLogout(false) }} />}
+    </AnimatePresence>
   </div>
 }
 
