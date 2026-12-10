@@ -1,0 +1,24 @@
+/* Confirmation dialog — cd-* scoped. */
+
+.cd-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; background: rgba(16, 44, 36, .45); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.cd-dialog { width: min(100%, 400px); background: #fffdf8; border: 1px solid #e3e9e3; border-radius: 18px; padding: 28px; box-shadow: 0 24px 60px rgba(16, 44, 36, .25); text-align: center; }
+.cd-icon { width: 48px; height: 48px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: #e6f1ea; color: #2f7a45; }
+.cd-dialog.danger .cd-icon { background: #fdeeeb; color: #b4533f; }
+.cd-dialog h2 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.02em; color: #183a31; }
+.cd-description { font-size: 14px; line-height: 1.6; color: #55675f; }
+.cd-description p { margin: 0; }
+.cd-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+.cd-actions .button { width: 100%; padding: 12px 16px; }
+.cd-actions .button:hover { transform: none; }
+.cd-actions .button:disabled { opacity: .6; cursor: progress; }
+/* Scoped under .cd-actions so the app-wide .button.danger (red text) can't win. */
+.cd-actions .cd-confirm { background: #2c5f2d; color: #fff; border: 0; }
+.cd-actions .cd-confirm:hover:not(:disabled) { background: #244f25; box-shadow: none; }
+.cd-actions .cd-confirm.danger { background: #b4533f; color: #fff; }
+.cd-actions .cd-confirm.danger:hover:not(:disabled) { background: #9c4533; }
+
+@media (max-width: 420px) {
+  .cd-dialog { padding: 24px 20px; }
+  .cd-actions { grid-template-columns: 1fr; }
+  .cd-actions .cd-confirm { order: -1; }
+}

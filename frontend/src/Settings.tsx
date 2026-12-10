@@ -11,7 +11,6 @@ type ExportState = { kind: 'idle' } | { kind: 'busy'; format: 'csv' | 'json' } |
 export function Settings({ user, onLogout }: { user: User; onLogout: () => Promise<void> }) {
   const reduce = useReducedMotion()
   const [exportState, setExportState] = useState<ExportState>({ kind: 'idle' })
-  const [signingOut, setSigningOut] = useState(false)
   const container: Variants = { hidden: {}, show: { transition: { staggerChildren: reduce ? 0 : 0.06 } } }
   const item: Variants = reduce ? { hidden: { opacity: 1 }, show: { opacity: 1 } } : { hidden: { opacity: 0, y: 12 }, show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: 'easeOut' } } }
   const memberSince = new Date(user.created_at).toLocaleDateString(undefined, { dateStyle: 'long' })
@@ -27,11 +26,6 @@ export function Settings({ user, onLogout }: { user: User; onLogout: () => Promi
     } catch (err) {
       setExportState({ kind: 'error', message: err instanceof Error ? err.message : 'Export failed' })
     }
-  }
-
-  async function signOut() {
-    setSigningOut(true)
-    try { await onLogout() } finally { setSigningOut(false) }
   }
 
   const busy = exportState.kind === 'busy'
@@ -109,9 +103,7 @@ export function Settings({ user, onLogout }: { user: User; onLogout: () => Promi
           <li><MonitorSmartphone size={15} /><span>You’re signed in on this device. Signing out ends this session, and it can’t be resumed without your password.</span></li>
           <li><ShieldCheck size={15} /><span>Your calculations are visible only to you and are used only to produce your own results.</span></li>
         </ul>
-        <button type="button" className="button outline danger set-signout" disabled={signingOut} onClick={() => { void signOut() }}>
-          {signingOut ? <Loader2 size={16} className="button-spinner" /> : <LogOut size={16} />} Sign out
-        </button>
+        <button type="button" className="button outline danger set-signout" onClick={() => { void onLogout() }}><LogOut size={16} /> Sign out</button>
       </motion.section>
     </motion.div>
   </motion.div>
