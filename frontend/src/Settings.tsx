@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react'
 import { motion, useReducedMotion, type Variants } from 'framer-motion'
-import { CalendarDays, Check, Clock3, Download, ExternalLink, FileJson, FileSpreadsheet, Info, Loader2, LogOut, Mail, MonitorSmartphone, ShieldCheck } from 'lucide-react'
+import { CalendarDays, Check, Clock3, Monitor, Moon, Palette, Sun, Download, ExternalLink, FileJson, FileSpreadsheet, Info, Loader2, LogOut, Mail, MonitorSmartphone, ShieldCheck } from 'lucide-react'
 import { api, type User } from './api'
 import { FACTORS } from './Landing'
 import { downloadFile, exportFilename, fetchAllCalculations, toCsv, toJson } from './settingsExport'
 import { pageMotion } from './motionKit'
+import { useTheme, type ThemePref } from './theme'
 import './settings.css'
 
 type ExportState = { kind: 'idle' } | { kind: 'busy'; format: 'csv' | 'json' } | { kind: 'done'; count: number; format: 'csv' | 'json' } | { kind: 'error'; message: string }
@@ -71,6 +72,8 @@ export function Settings({ user, onLogout }: { user: User; onLogout: () => Promi
         <p className="set-footnote">The file is created in your browser. Blank cells mean an activity wasn’t provided; 0 means you entered zero.</p>
       </motion.section>
 
+      <AppearanceCard variants={item} />
+
       <motion.section className="dash-card set-method" variants={item} aria-labelledby="set-method-title">
         <CardHead icon={<Info size={16} />} titleId="set-method-title" title="How your footprint is calculated" text="The scope and sources behind every number." />
         <ul className="set-scope">
@@ -116,4 +119,25 @@ function CardHead({ icon, title, text, titleId }: { icon: ReactNode; title: stri
 
 function Row({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return <div className="set-row"><dt><span className="set-row-icon">{icon}</span>{label}</dt><dd>{value}</dd></div>
+}
+
+const THEME_OPTIONS: { value: ThemePref; label: string; icon: ReactNode }[] = [
+  { value: 'light', label: 'Light', icon: <Sun size={16} /> },
+  { value: 'dark', label: 'Dark', icon: <Moon size={16} /> },
+  { value: 'system', label: 'System', icon: <Monitor size={16} /> },
+]
+
+function AppearanceCard({ variants }: { variants: Variants }) {
+  const { pref, theme, setPref } = useTheme()
+  return <motion.section className="dash-card" variants={variants} aria-labelledby="set-theme-title">
+    <CardHead icon={<Palette size={16} />} titleId="set-theme-title" title="Appearance" text="Choose how CarbonWise looks on this device." />
+    <div className="set-theme" role="group" aria-label="Theme">
+      {THEME_OPTIONS.map((option) => <button type="button" key={option.value} className="set-theme-option" aria-pressed={pref === option.value} onClick={() => setPref(option.value)}>
+        {pref === option.value && <motion.span layoutId="set-theme-active" className="set-theme-active" aria-hidden="true" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+        <span className={`set-theme-swatch ${option.value}`} aria-hidden="true">{option.icon}</span>
+        <span className="set-theme-label">{option.label}</span>
+      </button>)}
+    </div>
+    <p className="set-footnote">{pref === 'system' ? `Following your device setting — currently ${theme}.` : 'Saved in this browser only.'}</p>
+  </motion.section>
 }

@@ -107,8 +107,11 @@ describe('session and navigation', () => {
     const sidebar = document.getElementById('workspace-sidebar')
     expect(sidebar?.getAttribute('aria-hidden')).toBe('true')
     expect(sidebar?.hasAttribute('inert')).toBe(true)
-    expect(screen.queryByRole('button', { name: 'Overview' })).toBeNull()
+    expect(within(sidebar as HTMLElement).queryByRole('button', { name: 'Overview' })).toBeNull()
     expect(screen.getByRole('button', { name: 'Open navigation menu' }).getAttribute('aria-expanded')).toBe('false')
+    // The bottom tab bar is the visible navigation while the drawer is closed.
+    const tabs = screen.getByRole('navigation', { name: 'Quick navigation' })
+    expect(within(tabs).getByRole('button', { name: 'Overview' }).getAttribute('aria-current')).toBe('page')
 
     rerender(<Workspace {...props} mobileOpen />)
     expect(sidebar?.hasAttribute('inert')).toBe(false)
@@ -116,8 +119,27 @@ describe('session and navigation', () => {
     expect(screen.getByRole('button', { name: 'Close navigation menu' })).toBeTruthy()
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Overview' }))
 
+    expect(screen.queryByRole('navigation', { name: 'Quick navigation' })).toBeNull()
+
     rerender(<Workspace {...props} mobileOpen={false} />)
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open navigation menu' }))
+  })
+
+  it('navigates from the mobile tab bar and hides it on desktop', () => {
+    setMobileViewport(true)
+    const setView = vi.fn()
+    const props = { user, view: 'dashboard' as const, setView, onLogout: vi.fn(), logoutError: '', setMobileOpen: vi.fn(), mobileOpen: false }
+    const { unmount } = render(<Workspace {...props} />)
+    const tabs = screen.getByRole('navigation', { name: 'Quick navigation' })
+    fireEvent.click(within(tabs).getByRole('button', { name: 'New' }))
+    expect(setView).toHaveBeenCalledWith('calculator')
+    fireEvent.click(within(tabs).getByRole('button', { name: 'History' }))
+    expect(setView).toHaveBeenCalledWith('history')
+    unmount()
+
+    setMobileViewport(false)
+    render(<Workspace {...props} />)
+    expect(screen.queryByRole('navigation', { name: 'Quick navigation' })).toBeNull()
   })
 })
 
@@ -192,13 +214,14 @@ describe('authentication dialog accessibility', () => {
     expect(document.activeElement).toBe(email)
     expect(screen.getByRole('button', { name: 'Close sign in dialog' })).toBeTruthy()
 
-    const submit = screen.getByRole('button', { name: 'Sign in' })
-    submit.focus()
+    // The "Create an account" switch is the last control in the dialog.
+    const last = screen.getByRole('button', { name: 'Create an account' })
+    last.focus()
     fireEvent.keyDown(dialog, { key: 'Tab', code: 'Tab', bubbles: true })
     const closeButton = screen.getByRole('button', { name: 'Close sign in dialog' })
     expect(document.activeElement).toBe(closeButton)
     fireEvent.keyDown(dialog, { key: 'Tab', code: 'Tab', shiftKey: true, bubbles: true })
-    expect(document.activeElement).toBe(submit)
+    expect(document.activeElement).toBe(last)
     fireEvent.keyDown(dialog, { key: 'Escape', code: 'Escape', bubbles: true })
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
@@ -316,5 +339,31 @@ describe('registration password policy', () => {
     fill('person@example.test', 'old-long-lowercase-password')
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     await waitFor(() => expect(api.login).toHaveBeenCalledWith('person@example.test', 'old-long-lowercase-password'))
+  })
+
+  it('lets a registered user switch from create account to sign in', async () => {
+    vi.mocked(api.login).mockResolvedValue(user)
+    const onSuccess = vi.fn()
+    render(<AuthDialog mode="register" onClose={vi.fn()} onSuccess={onSuccess} />)
+    fill('person@example.test', 'old-password')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+
+    expect(screen.getByRole('dialog', { name: 'Welcome back' })).toBeTruthy()
+    expect(screen.queryByRole('list', { name: 'Password requirements' })).toBeNull()
+    // The email is kept; the password is cleared for the new mode.
+    expect((screen.getByRole('textbox', { name: 'Email address' }) as HTMLInputElement).value).toBe('person@example.test')
+    expect((screen.getByLabelText('Password') as HTMLInputElement).value).toBe('')
+
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'old-password' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(user))
+    expect(api.register).not.toHaveBeenCalled()
+  })
+
+  it('lets a new user switch from sign in to create account', () => {
+    render(<AuthDialog mode="login" onClose={vi.fn()} onSuccess={vi.fn()} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Create an account' }))
+    expect(screen.getByRole('dialog', { name: 'Start with your baseline' })).toBeTruthy()
+    expect(screen.getByRole('list', { name: 'Password requirements' })).toBeTruthy()
   })
 })
