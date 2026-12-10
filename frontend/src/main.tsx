@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowRight, BarChart3, Check, ChevronLeft, CircleUserRound, Gauge, Leaf, LogOut, Menu, Play, ShieldCheck, Sparkles, X, AlertTriangle, RefreshCw, Loader2 } from 'lucide-react'
-import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { ArrowRight, BarChart3, Check, ChevronLeft, CircleUserRound, Gauge, Leaf, LogOut, Menu, ShieldCheck, Sparkles, X, AlertTriangle, RefreshCw, Loader2 } from 'lucide-react'
 import { api, Calculation, CalculationInput, CalculationResult, User, refresh } from './api'
-import { passwordMeetsPolicy, passwordRules } from './password'
+import { Landing } from './Landing'
+export { AuthDialog } from './AuthDialog'
 import './styles.css';
 import './overrides.css'
 
@@ -61,52 +61,6 @@ export function App() {
   return <>{user ? <Workspace user={user} view={view} setView={(v) => { setView(v); setMobileOpen(false) }} onLogout={logout} logoutError={logoutError} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} /> : <Landing onAuth={(u) => { setUser(u); setView('dashboard') }} />}</>
 }
 
-function Landing({ onAuth }: { onAuth: (u: User) => void }) {
-  const [auth, setAuth] = useState<'login' | 'register' | null>(null)
-  return <main className="landing"><header className="public-nav"><a className="brand" href="#"><span className="brand-mark"><Leaf size={18} /></span>CARBON<span>WISE</span></a><nav><a href="#method">Methodology</a><a href="#features">What we measure</a><button className="button ghost" onClick={() => setAuth('login')}>Sign in</button><button className="button dark" onClick={() => setAuth('register')}>Get started <ArrowRight size={16} /></button></nav></header><section className="hero"><div className="hero-copy"><p className="eyebrow"><Sparkles size={15} /> Household climate intelligence</p><h1>Know your footprint.<br /><em>Change what matters.</em></h1><p className="hero-text">A clear, evidence-led way to understand the emissions behind everyday household consumption in India.</p><div className="hero-actions"><button className="button dark large" onClick={() => setAuth('register')}>Calculate my footprint <ArrowRight size={18} /></button><a className="learn" href="#method"><Play size={15} /> How it works</a></div><div className="trust"><ShieldCheck size={17} /><span>Transparent factors</span><span className="dot" /><span>Private by design</span></div></div><Preview /></section><section className="feature-strip" id="features"><Feature icon={<Gauge />} title="Personal, not generic" text="Your actual monthly activity, translated into a useful baseline." /><Feature icon={<BarChart3 />} title="See the drivers" text="Understand which supplied categories contribute most." /><Feature icon={<ShieldCheck />} title="Honest by default" text="Missing inputs stay missing. No invented precision." /></section><section className="method" id="method"><div><p className="eyebrow">The CARBONWISE approach</p><h2>Useful clarity, without the black box.</h2></div><p>CARBONWISE applies versioned emission factors to the activities you provide. Each result shows its scope, assumptions, and coverage so you can make informed decisions about what to measure next.</p></section>{auth && <AuthDialog mode={auth} onClose={() => setAuth(null)} onSuccess={onAuth} />}</main>
-}
-function Preview() { const data = [{ m: 'Jan', v: 64 }, { m: 'Feb', v: 56 }, { m: 'Mar', v: 61 }, { m: 'Apr', v: 47 }, { m: 'May', v: 51 }, { m: 'Jun', v: 43 }]; return <motion.div className="preview-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 }}><div className="preview-top"><span>Sample dashboard</span><span className="sample-badge">DEMO DATA</span></div><div className="preview-total"><span>Monthly footprint</span><strong>51.8 <small>kgCO₂</small></strong><span className="positive">↓ 12.4% vs. baseline</span></div><div className="chart"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data}><defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#70a894" stopOpacity=".4" /><stop offset="100%" stopColor="#70a894" stopOpacity="0" /></linearGradient></defs><XAxis dataKey="m" tickLine={false} axisLine={false} tick={{ fill: '#94a69e', fontSize: 11 }} /><YAxis hide /><Tooltip contentStyle={{ border: 0, borderRadius: 10, fontSize: 12 }} /><Area type="monotone" dataKey="v" stroke="#70a894" fill="url(#fill)" strokeWidth={2} /></AreaChart></ResponsiveContainer></div><div className="preview-foot"><span><i className="legend electricity" /> Electricity</span><span><i className="legend lpg" /> LPG</span><span>Monthly · India</span></div></motion.div> }
-function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) { return <div className="feature"><div className="feature-icon">{icon}</div><h3>{title}</h3><p>{text}</p></div> }
-
-export function AuthDialog({ mode, onClose, onSuccess }: { mode: 'login' | 'register'; onClose: () => void; onSuccess: (u: User) => void }) {
-  const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false)
-  const dialogRef = useRef<HTMLDivElement>(null)
-  const emailRef = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    emailRef.current?.focus()
-    return () => {
-      previouslyFocused?.focus()
-    }
-  }, [])
-  function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === 'Escape') {
-      event.preventDefault()
-      onClose()
-      return
-    }
-    if (event.key !== 'Tab') return
-    const dialog = dialogRef.current
-    if (!dialog) return
-    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>('*')).filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getAttribute('aria-hidden') !== 'true')
-    if (!focusable.length) {
-      event.preventDefault()
-      dialog.focus()
-      return
-    }
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
-      event.preventDefault()
-      first.focus()
-    }
-  }
-  async function submit(e: React.FormEvent) { e.preventDefault(); setError(''); if (mode === 'register' && !passwordMeetsPolicy(password)) { setError('Choose a password that meets every requirement below.'); return } setBusy(true); try { const u = mode === 'login' ? await api.login(email, password) : await api.register(email, password); onSuccess(u) } catch (err) { setError(err instanceof Error ? err.message : 'Unable to continue') } finally { setBusy(false) } }
-  return <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><motion.div ref={dialogRef} onKeyDown={handleKeyDown} className="modal" role="dialog" aria-modal="true" aria-labelledby="auth-dialog-title" aria-describedby="auth-dialog-description" tabIndex={-1} initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }}><button className="close" aria-label={mode === 'login' ? 'Close sign in dialog' : 'Close account creation dialog'} onClick={onClose}><X size={18} /></button><span className="brand-mark"><Leaf size={18} /></span><h2 id="auth-dialog-title">{mode === 'login' ? 'Welcome back' : 'Start with your baseline'}</h2><p id="auth-dialog-description" className="muted">{mode === 'login' ? 'Sign in to continue to your workspace.' : 'Create a private workspace for your household data.'}</p><form onSubmit={submit}><label>Email address<input ref={emailRef} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label><label>Password<input type="password" required autoComplete={mode === 'login' ? 'current-password' : 'new-password'} aria-describedby={mode === 'register' ? 'password-requirements' : undefined} value={password} onChange={(e) => setPassword(e.target.value)} /></label>{mode === 'register' && <ul id="password-requirements" className="password-rules" aria-label="Password requirements">{passwordRules.map((rule) => { const met = rule.test(password); return <li key={rule.id} className={met ? 'met' : ''}>{met ? <Check size={14} aria-hidden="true" /> : <X size={14} aria-hidden="true" />}<span>{rule.label}</span><span className="sr-only">{met ? ' (met)' : ' (not met)'}</span></li> })}</ul>}{error && <div className="error" role="alert">{error}</div>}<button className="button dark full" disabled={busy}>{busy ? <><Loader2 size={16} className="button-spinner" /> Working…</> : mode === 'login' ? 'Sign in' : 'Create account'} <ArrowRight size={16} /></button></form></motion.div></div>
-}
 
 export function Workspace({ user, view, setView, onLogout, logoutError, mobileOpen, setMobileOpen }: { user: User; view: View; setView: (v: View) => void; onLogout: () => Promise<void>; logoutError: string; mobileOpen: boolean; setMobileOpen: (v: boolean) => void }) {
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 800px)').matches === true)
