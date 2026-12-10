@@ -30,3 +30,7 @@ Thumbs.db
 .neon
 node_modules/
 .env.local
+
+
+ClAUDE.md
+run.txt

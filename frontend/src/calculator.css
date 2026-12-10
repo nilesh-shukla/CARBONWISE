@@ -1,0 +1,117 @@
+/* Calculator page — calc-* scoped; shares card/hero styles from dashboard.css. */
+
+.calc-layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr); gap: 18px; align-items: start; }
+.calc-main { display: grid; gap: 18px; min-width: 0; }
+.calc-section { padding: 26px 28px; }
+
+.calc-section-head { display: flex; gap: 14px; align-items: flex-start; text-align: left; }
+.calc-num { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: #5f8f76; padding-top: 3px; }
+.calc-section-head h3 { margin: 0 0 3px; font-size: 16px; color: var(--ink); }
+.calc-section-head p { margin: 0; font-size: 12px; color: #66786f; }
+.calc-section > .calc-section-head { margin-bottom: 8px; }
+
+/* Fields */
+.calc-field { padding: 20px 0 4px; border-top: 1px solid #edf1ed; margin-top: 16px; }
+.calc-section > .calc-section-head + .calc-field { border-top: 0; margin-top: 8px; padding-top: 12px; }
+.calc-field-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.calc-field-label { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.calc-field-icon { width: 30px; height: 30px; border-radius: 9px; background: #e6f1ea; color: #3d8a64; display: grid; place-items: center; }
+.calc-field-icon.lpg { background: #f8ecd9; color: #b07a2c; }
+
+.calc-input { display: grid; gap: 7px; min-width: 0; }
+.calc-input > label { font-size: 13px; font-weight: 600; color: #415e53; }
+.calc-input-wrap { position: relative; }
+.calc-input-wrap input { width: 100%; border: 1px solid #ccd9d2; border-radius: 10px; padding: 13px 120px 13px 14px; font-size: 16px; background: #fff; color: var(--ink); outline: 0; }
+.calc-input-wrap input::placeholder { color: #9aa9a2; }
+.calc-input-wrap input:focus { border-color: #4f9a72; box-shadow: 0 0 0 3px rgba(80, 200, 120, .22); background: #fff; outline: 0; }
+.calc-input-wrap span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #66786f; pointer-events: none; }
+.calc-input-wrap.invalid input { border-color: #d3796d; background: #fffaf9; }
+.calc-input-wrap.invalid input:focus { box-shadow: 0 0 0 3px rgba(211, 121, 109, .2); }
+.calc-hint { font-size: 12px; color: #66786f; }
+.calc-error { font-size: 12px; color: #a44f47; font-weight: 600; }
+.calc-derived { margin: 10px 0 0; font-size: 13px; color: #2f6b45; background: #eef6f0; border-radius: 8px; padding: 8px 11px; display: inline-block; }
+.calc-derived b { font-weight: 700; }
+
+.calc-cylinders { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.calc-select { display: grid; gap: 7px; font-size: 13px; font-weight: 600; color: #415e53; }
+.calc-select select { width: 100%; border: 1px solid #ccd9d2; border-radius: 10px; padding: 13px 12px; font-size: 14px; background: #fff; color: var(--ink); }
+
+/* Segmented control */
+.calc-seg { display: inline-flex; background: #eef2ee; border-radius: 9px; padding: 3px; gap: 2px; }
+.calc-seg button { border: 0; background: transparent; color: #4f6259; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 7px; }
+.calc-seg button:hover { transform: none; box-shadow: none; color: var(--forest); }
+.calc-seg button { position: relative; isolation: isolate; transition: color .18s ease; }
+.calc-seg button[aria-pressed='true'] { color: var(--forest); }
+.calc-seg button:focus { background: transparent; }
+.calc-seg-thumb { position: absolute; inset: 0; z-index: -1; border-radius: 7px; background: #fff; box-shadow: 0 1px 3px rgba(21, 61, 50, .14); }
+.calc-seg-label { position: relative; }
+.calc-preview-icon { display: inline-flex; }
+
+/* Transport fuels (collapsible) */
+.calc-fuels { padding: 0; }
+.calc-fuels-toggle { width: 100%; border: 0; background: transparent; padding: 24px 28px; display: flex; justify-content: space-between; align-items: center; gap: 14px; border-radius: 16px; color: inherit; }
+.calc-fuels-toggle:hover { transform: none; box-shadow: none; background: #fbf8f0; }
+.calc-fuels-toggle:focus { background: transparent; }
+.calc-fuels-meta { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.calc-count { font-size: 11px; font-weight: 600; color: #2f6b45; background: #e1f0e6; border-radius: 999px; padding: 4px 9px; }
+.calc-chevron { color: #66786f; transition: transform .2s ease; }
+.calc-fuels.open .calc-chevron { transform: rotate(180deg); }
+.calc-collapse { overflow: hidden; }
+.calc-fuels-body { padding: 0 28px 24px; }
+.calc-callout { display: flex; gap: 9px; align-items: flex-start; font-size: 12px; line-height: 1.55; color: #6a4413; background: #fbf0dd; border-radius: 10px; padding: 11px 13px; margin: 0; }
+.calc-callout svg { flex-shrink: 0; margin-top: 1px; }
+.calc-fuel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.calc-fuel-grid .calc-field { border-top: 0; margin-top: 4px; }
+
+/* Summary rail */
+.calc-summary { position: sticky; top: 24px; display: grid; gap: 14px; }
+.calc-summary h3 { margin: 0; font-size: 16px; color: var(--ink); }
+.calc-summary-lead { margin: -8px 0 0; font-size: 12px; color: #66786f; }
+.calc-preview { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.calc-preview-row { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed #e6ebe6; font-size: 13px; }
+.calc-preview-row:last-child { border-bottom: 0; }
+.calc-preview-icon { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; }
+.calc-preview-name { color: var(--ink); font-weight: 600; min-width: 0; }
+.calc-preview-name em { font-style: normal; font-weight: 500; color: #66786f; font-size: 12px; }
+.calc-preview-status { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.calc-preview-row.calculate .calc-preview-icon, .calc-preview-row.zero .calc-preview-icon { background: #e1f0e6; color: #24572f; }
+.calc-preview-row.calculate .calc-preview-status, .calc-preview-row.zero .calc-preview-status { color: #24572f; }
+.calc-preview-row.blank .calc-preview-icon { background: #eef1ef; color: #75867e; }
+.calc-preview-row.blank .calc-preview-status { color: #66786f; }
+.calc-preview-row.pending .calc-preview-icon { background: #f6ead7; color: #7a4f17; }
+.calc-preview-row.pending .calc-preview-status { color: #7a4f17; }
+.calc-preview-row.invalid .calc-preview-icon { background: #fbe4e0; color: #a44f47; }
+.calc-preview-row.invalid .calc-preview-status { color: #a44f47; }
+.calc-region { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #55675f; background: #f6f3ea; border-radius: 9px; padding: 10px 12px; }
+.calc-region svg { color: #5f8f76; flex-shrink: 0; }
+.calc-region b { color: var(--ink); }
+.calc-summary .button:disabled { opacity: .7; cursor: progress; }
+.calc-privacy { display: flex; align-items: center; gap: 7px; justify-content: center; margin: -2px 0 0; font-size: 11px; color: #66786f; }
+.calc-privacy svg { color: #5f8f76; }
+
+/* Result */
+.calc-saved { color: #2f7a45 !important; }
+.calc-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.calc-result { display: grid; gap: 18px; }
+.calc-result-hero .dash-value { font-size: 46px; }
+.calc-complete { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #c9f0d5; background: rgba(193, 240, 207, .16); border-radius: 999px; padding: 5px 10px; }
+.calc-result-hero .dash-partial { margin-top: 0; }
+.calc-used { list-style: none; margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid rgba(255, 255, 255, .14); display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 12px; color: #bcd6c6; }
+.calc-used b { color: #fff; font-weight: 600; margin-left: 4px; }
+.calc-result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.calc-history-link { margin-top: 16px; }
+
+@media (max-width: 960px) {
+  .calc-layout { grid-template-columns: 1fr; }
+  .calc-summary { position: static; }
+}
+@media (max-width: 800px) {
+  .calc-section { padding: 22px 20px; }
+  .calc-fuels { padding: 0; }
+  .calc-fuels-toggle { padding: 20px; align-items: flex-start; flex-direction: column; }
+  .calc-fuels-body { padding: 0 20px 20px; }
+  .calc-fuel-grid, .calc-cylinders, .calc-result-grid { grid-template-columns: 1fr; }
+  .calc-actions { justify-content: stretch; }
+  .calc-actions .button { flex: 1 1 auto; }
+  .calc-result-hero .dash-value { font-size: 36px; }
+}

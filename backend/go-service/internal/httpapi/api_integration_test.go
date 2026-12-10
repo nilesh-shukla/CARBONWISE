@@ -60,7 +60,7 @@ func TestPostgresAuthenticatedCalculationFlow(t *testing.T) {
 	client := server.Client()
 	register := func(email string) (string, *http.Cookie) {
 		t.Helper()
-		resp, b := request(t, client, http.MethodPost, server.URL+"/api/auth/register", `{"email":"`+email+`","password":"a-long-integration-password"}`, nil)
+		resp, b := request(t, client, http.MethodPost, server.URL+"/api/auth/register", `{"email":"`+email+`","password":"Integration-Pass-2026!"}`, nil)
 		defer resp.Body.Close()
 		if resp.StatusCode != 201 {
 			data, _ := io.ReadAll(b)
@@ -157,7 +157,7 @@ func TestPostgresAuthenticatedCalculationFlow(t *testing.T) {
 		t.Fatalf("reuse did not revoke token family: status=%d", resp.StatusCode)
 	}
 	resp.Body.Close()
-	loginBody, _ := json.Marshal(map[string]string{"email": email1, "password": "a-long-integration-password"})
+	loginBody, _ := json.Marshal(map[string]string{"email": email1, "password": "Integration-Pass-2026!"})
 	resp, _ = request(t, client, http.MethodPost, server.URL+"/api/auth/login", string(loginBody), nil)
 	if resp.StatusCode != 200 {
 		t.Fatalf("login status=%d", resp.StatusCode)

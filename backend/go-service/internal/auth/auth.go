@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/carbonwise/go-service/internal/appconfig"
 	"github.com/golang-jwt/jwt/v5"
@@ -21,9 +23,53 @@ type Claims struct{ jwt.RegisteredClaims }
 
 func NewManager(c appconfig.Config) *Manager { return &Manager{cfg: c} }
 
+const (
+	MinPasswordChars = 8
+	MaxPasswordBytes = 128
+)
+
+// ValidatePasswordPolicy enforces the registration password policy: at least 8
+// characters (Unicode code points), at most 128 bytes, and at least one uppercase
+// letter, one digit, and one special character (anything that is not a letter,
+// digit, or whitespace). Login does not apply this policy so that accounts created
+// under earlier rules can still sign in.
+func ValidatePasswordPolicy(password string) error {
+	if len(password) > MaxPasswordBytes {
+		return fmt.Errorf("Password must be at most %d bytes", MaxPasswordBytes)
+	}
+	var hasUpper, hasDigit, hasSpecial bool
+	for _, r := range password {
+		switch {
+		case unicode.IsUpper(r):
+			hasUpper = true
+		case unicode.IsDigit(r):
+			hasDigit = true
+		case !unicode.IsLetter(r) && !unicode.IsSpace(r):
+			hasSpecial = true
+		}
+	}
+	var missing []string
+	if utf8.RuneCountInString(password) < MinPasswordChars {
+		missing = append(missing, fmt.Sprintf("at least %d characters", MinPasswordChars))
+	}
+	if !hasUpper {
+		missing = append(missing, "an uppercase letter")
+	}
+	if !hasDigit {
+		missing = append(missing, "a number")
+	}
+	if !hasSpecial {
+		missing = append(missing, "a special character")
+	}
+	if len(missing) > 0 {
+		return errors.New("Password must contain " + strings.Join(missing, ", ") + ".")
+	}
+	return nil
+}
+
 func HashPassword(password string) (string, error) {
-	if len(password) < 12 || len(password) > 128 {
-		return "", errors.New("password must be between 12 and 128 bytes")
+	if e := ValidatePasswordPolicy(password); e != nil {
+		return "", e
 	}
 	salt := make([]byte, 16)
 	if _, e := rand.Read(salt); e != nil {

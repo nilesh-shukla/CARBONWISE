@@ -100,7 +100,7 @@ come from a configured origin. Do not put the refresh token in JavaScript storag
 ```powershell
 # Register. Save the access_token from the response; the refresh cookie is returned separately.
 $register = Invoke-WebRequest -Method Post http://127.0.0.1:8080/api/auth/register `
-  -ContentType 'application/json' -Body '{"email":"user@example.com","password":"a-long-local-password"}' -SessionVariable session
+  -ContentType 'application/json' -Body '{"email":"user@example.com","password":"Local-Pass-2026!"}' -SessionVariable session
 $access = ($register.Content | ConvertFrom-Json).access_token
 
 # Current user
