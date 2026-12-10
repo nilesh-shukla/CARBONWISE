@@ -115,7 +115,7 @@ export function MobileTabBar({ view, setView }: { view: WorkspaceView; setView: 
 
 /* ───────────── Theme toggle ───────────── */
 
-function ThemeToggle() {
+export function ThemeToggle() {
   const { theme, setPref } = useTheme()
   const dark = theme === 'dark'
   const Icon = dark ? Sun : Moon

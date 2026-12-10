@@ -9,6 +9,7 @@ import {
 import { Breakdown, Coverage, DeltaBadge } from './resultParts'
 import { CountUp, pageMotion } from './motionKit'
 import { DashboardSkeleton, StateArt, StateCard } from './pageStates'
+import { usePullToRefresh } from './pullToRefresh'
 import './dashboard.css'
 
 const HISTORY_WINDOW = 12
@@ -19,8 +20,9 @@ export function Dashboard({ setView }: { setView: Navigate }) {
   const [items, setItems] = useState<Calculation[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  async function load() {
-    setLoading(true)
+  // quiet: refresh in place (pull-to-refresh) without swapping the page for the skeleton.
+  async function load(quiet = false) {
+    if (!quiet) setLoading(true)
     setError('')
     try {
       const response = await api.history(0, HISTORY_WINDOW)
@@ -32,8 +34,10 @@ export function Dashboard({ setView }: { setView: Navigate }) {
     }
   }
   useEffect(() => { void load() }, [])
+  const { indicator } = usePullToRefresh(() => load(true), !loading)
 
   return <motion.div className="page dash" {...pageMotion}>
+    {indicator}
     {loading ? (
       <DashboardSkeleton label="Loading your latest calculation…" />
     ) : error ? (

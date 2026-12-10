@@ -54,3 +54,11 @@
 .art-drops circle { fill: #e2b7ad; }
 
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* Pull-to-refresh indicator (touch only; portalled to <body>) */
+.ptr { position: fixed; top: 84px; left: 50%; z-index: 9; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%; display: grid; place-items: center; background: #fffdf8; color: #2f7a45; box-shadow: 0 6px 18px rgba(21, 61, 50, .18), 0 0 0 1px rgba(21, 61, 50, .06); pointer-events: none; }
+.ptr.ready { background: #2f7a45; color: #fff; }
+.ptr-icon { display: grid; place-items: center; }
+@media (max-width: 800px) { .ptr { top: 76px; } }
+[data-theme='dark'] .ptr { background: #1e3027; color: #9be3b4; box-shadow: 0 6px 18px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .06); }
+[data-theme='dark'] .ptr.ready { background: #2f7a45; color: #fff; }

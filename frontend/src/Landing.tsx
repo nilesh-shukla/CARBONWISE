@@ -2,6 +2,7 @@ import React, { CSSProperties, PointerEvent, useRef, useState } from 'react'
 import { ArrowDown, ArrowRight, BarChart3, BookOpen, Calculator, Check, ClipboardList, Clock, ExternalLink, Flame, Fuel, Gauge, Leaf, PieChart, ShieldCheck, Sparkles, Zap } from 'lucide-react'
 import { User } from './api'
 import { AuthDialog } from './AuthDialog'
+import { ThemeToggle } from './Shell'
 import { finePointer, motionAllowed, useCountUp, useInView, useReveal, useScrollSpy } from './landingMotion'
 
 // Display copy only. The values must match backend/data/emission_factors/factors.yaml,
@@ -83,8 +84,11 @@ export function Landing({ onAuth }: { onAuth: (u: User) => void }) {
           <a className="brand" href="#top" aria-label="CARBONWISE home"><span className="brand-mark"><Leaf size={18} /></span><span className="brand-word">CARBON<span>WISE</span></span></a>
           <nav aria-label="Main">
             {NAV.map((n) => <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'active' : undefined} aria-current={active === n.id ? 'location' : undefined}>{n.label}</a>)}
-            <button className="button ghost" onClick={() => setAuth('login')}>Sign in</button>
-            <button className="button dark" onClick={register}>Get started <ArrowRight size={16} /></button>
+            <div className="nav-actions">
+              <ThemeToggle />
+              <button className="button ghost" onClick={() => setAuth('login')}>Sign in</button>
+              <button className="button dark" onClick={register}>Get started <ArrowRight size={16} /></button>
+            </div>
           </nav>
         </div>
         <div className="scroll-progress" aria-hidden="true" />

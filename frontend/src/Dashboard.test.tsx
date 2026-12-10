@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api, type Calculation, type CalculationResult, type Category } from './api'
 import { Dashboard } from './Dashboard'
@@ -126,5 +126,28 @@ describe('Dashboard', () => {
     expect(within(coverage).getByText('Covers supplied activities only.')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /View all/ }))
     expect(setView).toHaveBeenCalledWith('history')
+  })
+})
+
+describe('pull to refresh', () => {
+  function pull(distance: number) {
+    fireEvent.touchStart(window, { touches: [{ clientY: 10 }] })
+    fireEvent.touchMove(window, { touches: [{ clientY: 10 + distance }] })
+    fireEvent.touchEnd(window, { touches: [] })
+  }
+
+  it('reloads in place when pulled far enough from the top, without the loading skeleton', async () => {
+    vi.mocked(api.history).mockResolvedValue({ items: [calc('a', 2, { electricity: 72 }), calc('b', 1, { electricity: 80 })], limit: 12, offset: 0 })
+    render(<Dashboard setView={vi.fn()} />)
+    await screen.findByLabelText('Latest monthly footprint')
+    expect(api.history).toHaveBeenCalledTimes(1)
+
+    pull(40) // 20px after resistance: below the threshold
+    expect(api.history).toHaveBeenCalledTimes(1)
+
+    pull(220)
+    await waitFor(() => expect(api.history).toHaveBeenCalledTimes(2))
+    expect(screen.queryByText('Loading your latest calculation…')).toBeNull()
+    expect(screen.getByLabelText('Latest monthly footprint')).toBeTruthy()
   })
 })

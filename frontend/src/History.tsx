@@ -6,6 +6,7 @@ import { CATEGORY_META, CATEGORY_KEYS, breakdown, compareValues, formatKg, sameC
 import { Breakdown, Coverage, DeltaBadge } from './resultParts'
 import { pageMotion } from './motionKit'
 import { HistorySkeleton, StateCard } from './pageStates'
+import { usePullToRefresh } from './pullToRefresh'
 import './history.css'
 
 export const HISTORY_PAGE_SIZE = 20
@@ -19,8 +20,9 @@ export function History({ setView }: { setView?: Navigate }) {
   const [error, setError] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
 
-  async function loadPage(nextOffset: number) {
-    setLoading(true)
+  // quiet: refresh in place (pull-to-refresh) without swapping the list for the skeleton.
+  async function loadPage(nextOffset: number, quiet = false) {
+    if (!quiet) setLoading(true)
     setError('')
     try {
       // One extra row tells us whether older records exist and gives the last
@@ -28,7 +30,7 @@ export function History({ setView }: { setView?: Navigate }) {
       const response = await api.history(nextOffset, HISTORY_PAGE_SIZE + 1)
       setItems(response.items)
       setOffset(response.offset)
-      setOpenId(null)
+      if (!quiet) setOpenId(null)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load history')
     } finally {
@@ -36,12 +38,14 @@ export function History({ setView }: { setView?: Navigate }) {
     }
   }
   useEffect(() => { void loadPage(0) }, [])
+  const { indicator } = usePullToRefresh(() => loadPage(offset, true), !loading)
 
   const visible = items.slice(0, HISTORY_PAGE_SIZE)
   const hasOlder = items.length > HISTORY_PAGE_SIZE
   const groups = groupByMonth(visible)
 
   return <motion.div className="page hist" {...pageMotion}>
+    {indicator}
     <div className="dash-toolbar">
       <div>
         <p className="eyebrow">Private to your account</p>
