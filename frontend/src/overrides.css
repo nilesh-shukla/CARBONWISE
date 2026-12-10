@@ -556,3 +556,18 @@ html { scroll-behavior: smooth; } /* the reduced-motion rule in styles.css reset
   .feature-strip { margin: 0 20px; }
   .feature-strip .feature { padding: 22px 20px; }
 }
+
+/* ───────────── Workspace shell (dashboard redesign) ─────────────
+   The old forest→emerald gradient put pale text on bright green near the bottom
+   (the side note was close to unreadable). Keep the gradient within dark greens. */
+.sidebar { background: linear-gradient(180deg, #24502a 0%, #2c6236 100%); }
+.nav-item { color: #d3e6da; }
+.nav-label { color: #a9cbb7; }
+.logout { color: #d3e6da; border-top-color: rgba(255, 255, 255, .14); }
+.side-note { background: rgba(0, 0, 0, .18); color: #e3f0e7; font-size: 12px; }
+.side-note svg { color: #a6e0bf; }
+@media (min-width: 801px) {
+  /* Pin the sidebar so its footer note sits at the bottom of the viewport, not the page. */
+  .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+}
+.content { max-width: 1200px; }
