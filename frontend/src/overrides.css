@@ -59,14 +59,18 @@ button:hover,
   box-shadow: 0 4px 8px rgba(0,0,0,0.12);
 }
 
-/* Refine focus outlines */
+/* Focus outlines: fields always show focus; buttons only for keyboard focus,
+   so a mouse click doesn't leave a ring behind. Backgrounds are left alone. */
 input:focus,
-select:focus,
-button:focus {
+select:focus {
   outline: 2px solid var(--emerald);
   outline-offset: 2px;
   box-shadow: 0 0 0 3px rgba(80,200,120,0.3);
-  background: var(--ivory);
+}
+button:focus { outline: none; }
+button:focus-visible {
+  outline: 2px solid var(--emerald);
+  outline-offset: 2px;
 }
 
 /* Brand and navigation refinements */
@@ -557,17 +561,5 @@ html { scroll-behavior: smooth; } /* the reduced-motion rule in styles.css reset
   .feature-strip .feature { padding: 22px 20px; }
 }
 
-/* ───────────── Workspace shell (dashboard redesign) ─────────────
-   The old forest→emerald gradient put pale text on bright green near the bottom
-   (the side note was close to unreadable). Keep the gradient within dark greens. */
-.sidebar { background: linear-gradient(180deg, #24502a 0%, #2c6236 100%); }
-.nav-item { color: #d3e6da; }
-.nav-label { color: #a9cbb7; }
-.logout { color: #d3e6da; border-top-color: rgba(255, 255, 255, .14); }
-.side-note { background: rgba(0, 0, 0, .18); color: #e3f0e7; font-size: 12px; }
-.side-note svg { color: #a6e0bf; }
-@media (min-width: 801px) {
-  /* Pin the sidebar so its footer note sits at the bottom of the viewport, not the page. */
-  .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
-}
+/* Workspace content width (shell styles live in shell.css). */
 .content { max-width: 1200px; }
