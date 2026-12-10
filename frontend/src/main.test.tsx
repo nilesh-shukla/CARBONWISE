@@ -80,7 +80,7 @@ describe('session and navigation', () => {
 
     render(<App />)
 
-    expect(await screen.findByRole('heading', { name: 'Good to see you' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Overview' })).toBeTruthy()
     expect(screen.getByText(user.email)).toBeTruthy()
   })
 
@@ -89,7 +89,7 @@ describe('session and navigation', () => {
     vi.mocked(api.logout).mockRejectedValue(new Error('network unavailable'))
 
     render(<App />)
-    await screen.findByRole('heading', { name: 'Good to see you' })
+    await screen.findByRole('heading', { name: 'Overview' })
     fireEvent.click(screen.getByRole('button', { name: /sign out/i }))
 
     expect((await screen.findByRole('alert')).textContent).toContain('server did not confirm sign-out')
@@ -185,16 +185,18 @@ describe('dashboard and calculation history states', () => {
   })
 
   it('paginates with the backend limit/offset contract', async () => {
-    const firstPage = { items: Array.from({ length: 20 }, (_, index) => calculation(`record-${index}`)), limit: 20, offset: 0 }
-    const secondPage = { items: [calculation('record-20', 1)], limit: 20, offset: 20 }
+    const firstPage = { items: Array.from({ length: 21 }, (_, index) => calculation(`record-${index}`)), limit: 21, offset: 0 }
+    const secondPage = { items: [calculation('record-20', 1)], limit: 21, offset: 20 }
     vi.mocked(api.history).mockResolvedValueOnce(firstPage).mockResolvedValueOnce(secondPage)
 
     render(<History />)
     expect(await screen.findByText('Records 1–20')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(api.history).toHaveBeenLastCalledWith(0, 21)
+    fireEvent.click(screen.getByRole('button', { name: /Older/ }))
 
     expect(await screen.findByText('Records 21–21')).toBeTruthy()
-    expect(api.history).toHaveBeenLastCalledWith(20, 20)
+    expect(api.history).toHaveBeenLastCalledWith(20, 21)
+    expect((screen.getByRole('button', { name: /Older/ }) as HTMLButtonElement).disabled).toBe(true)
   })
 })
 
@@ -202,15 +204,15 @@ describe('calculation result rendering', () => {
   it('shows excluded categories and reasons', () => {
     render(<ResultCard result={result({ total_is_partial: true, calculation_status: 'partial', excluded_categories: { petrol: 'Fuel factor is unresolved.' } })} />)
 
-    expect(screen.getByText('Excluded categories')).toBeTruthy()
     expect(screen.getByText('Fuel factor is unresolved.')).toBeTruthy()
-    expect(screen.getByText('Partial — review exclusions')).toBeTruthy()
+    expect(screen.getByText('Not calculated')).toBeTruthy()
+    expect(screen.getByText(/Partial — a supplied activity could not be calculated/)).toBeTruthy()
   })
 
   it('renders all-zero category bars with a finite width', () => {
     const { container } = render(<ResultCard result={result()} />)
 
-    const bar = container.querySelector('.bar i')
+    const bar = container.querySelector('.dash-stack i')
     expect(bar?.getAttribute('style')).toContain('width: 0%')
     expect(bar?.getAttribute('style')).not.toContain('NaN')
   })

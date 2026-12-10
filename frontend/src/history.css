@@ -1,0 +1,69 @@
+/* History page — hist-* scoped; shares card styles from dashboard.css. */
+
+.hist-groups { display: grid; gap: 26px; }
+.hist-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 4px 10px; }
+.hist-group-head h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #4f7a66; }
+.hist-group-head span { font-size: 12px; color: #66786f; }
+
+.hist-list { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.hist-item { border-top: 1px solid #edf1ed; }
+.hist-item:first-child { border-top: 0; }
+.hist-item.open { background: #fbf8f0; }
+
+.hist-row { width: 100%; border: 0; background: transparent; color: inherit; text-align: left; display: grid; grid-template-columns: 92px minmax(0, 1fr) 92px 170px 20px; align-items: center; gap: 18px; padding: 16px 22px; border-radius: 0; }
+.hist-row:hover { transform: none; box-shadow: none; background: #f8f5ec; }
+.hist-row:focus { background: #f8f5ec; outline-offset: -2px; }
+
+.hist-date { display: grid; gap: 3px; }
+.hist-date strong { font-size: 14px; color: var(--ink); }
+.hist-date span { font-size: 12px; color: #66786f; }
+
+.hist-mix { display: grid; gap: 8px; min-width: 0; }
+.hist-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hist-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #4f6259; background: #f1f4f0; border-radius: 999px; padding: 3px 9px; }
+.hist-chip i { width: 7px; height: 7px; border-radius: 50%; }
+.hist-chip.pending { background: #f6ead7; color: #7a4f17; }
+.hist-bar { display: flex; height: 5px; max-width: 280px; border-radius: 999px; overflow: hidden; background: #edf2ed; gap: 2px; }
+.hist-bar i { display: block; height: 100%; }
+
+.hist-status span { font-size: 11px; font-weight: 600; border-radius: 999px; padding: 4px 9px; }
+.hist-complete { background: #e1f0e6; color: #24572f; }
+.hist-partial { background: #f6ead7; color: #7a4f17; }
+
+.hist-total { display: grid; justify-items: end; gap: 5px; }
+.hist-total b { font-size: 16px; color: var(--forest); white-space: nowrap; }
+.hist-total small { font-size: 11px; font-weight: 500; }
+.hist-nodelta { font-size: 11px; color: #75867e; }
+.hist-chevron { color: #66786f; transition: transform .2s ease; }
+.hist-item.open .hist-chevron { transform: rotate(180deg); }
+
+.hist-panel { overflow: hidden; }
+.hist-panel-inner { padding: 4px 22px 24px; display: grid; gap: 18px; }
+.hist-inputs { margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.hist-inputs div { background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; padding: 9px 13px; display: grid; gap: 2px; min-width: 120px; }
+.hist-inputs dt { font-size: 11px; color: #66786f; }
+.hist-inputs dd { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
+.hist-inputs dd span { font-size: 11px; font-weight: 500; color: #66786f; }
+.hist-panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.hist-panel-grid > div { background: #fffdf8; border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+
+.hist-pagination { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 22px; font-size: 12px; color: #55675f; }
+.hist-pagination .button:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.hist-empty { text-align: center; padding: 56px 24px; display: grid; justify-items: center; gap: 4px; }
+.hist-empty h3 { margin: 14px 0 2px; font-size: 18px; color: var(--ink); }
+.hist-empty p { max-width: 420px; margin: 0 0 16px; }
+
+@media (max-width: 960px) {
+  .hist-row { grid-template-columns: 80px minmax(0, 1fr) auto auto 20px; gap: 14px; }
+}
+@media (max-width: 800px) {
+  .hist-row { grid-template-columns: minmax(0, 1fr) auto auto 18px; grid-template-areas: 'date status total chev' 'mix mix mix mix'; gap: 10px 12px; padding: 14px 16px; }
+  .hist-date { grid-area: date; }
+  .hist-total { grid-area: total; }
+  .hist-status { grid-area: status; }
+  .hist-chevron { grid-area: chev; }
+  .hist-mix { grid-area: mix; }
+  .hist-panel-inner { padding: 4px 16px 20px; }
+  .hist-panel-grid { grid-template-columns: 1fr; }
+}
