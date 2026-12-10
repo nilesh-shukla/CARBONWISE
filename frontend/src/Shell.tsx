@@ -72,6 +72,7 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
         {group.items.map(({ view: target, label, icon: Icon }) => {
           const active = view === target
           return <button type="button" key={target} className={active ? 'sb-item active' : 'sb-item'} aria-current={active ? 'page' : undefined} onClick={() => setView(target)}>
+            {active && <motion.span layoutId="sb-active" className="sb-active-bg" aria-hidden="true" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
             <Icon aria-hidden="true" /><span className="sb-text">{label}</span>
           </button>
         })}
@@ -104,11 +105,11 @@ export function AppHeader({ view, user, mobileOpen, onOpenMenu, menuButtonRef, o
   return <header className="hd">
     <button ref={menuButtonRef} type="button" className="hd-menu" aria-label="Open navigation menu" aria-controls="workspace-sidebar" aria-expanded={mobileOpen} onClick={onOpenMenu}><Menu size={20} /></button>
     <div className="hd-title">
-      <span className="hd-icon" aria-hidden="true"><Icon size={20} /></span>
-      <div className="hd-title-text">
+      <motion.span key={`icon-${view}`} className="hd-icon" aria-hidden="true" initial={{ scale: 0.6, rotate: -12, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 22 }}><Icon size={20} /></motion.span>
+      <motion.div key={`title-${view}`} className="hd-title-text" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25, ease: 'easeOut' }}>
         <p className="hd-context">{page.context()}</p>
         <h1>{page.title}</h1>
-      </div>
+      </motion.div>
     </div>
     <div className="hd-right">
       <span className="hd-chip hd-date"><CalendarDays size={14} aria-hidden="true" />{today}</span>

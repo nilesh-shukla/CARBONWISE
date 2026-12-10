@@ -32,7 +32,13 @@
 .sb-item:hover svg { color: #fff; }
 .sb-item:focus { outline: none; }
 .sb-item:focus-visible { outline: 2px solid #8fe0ad; outline-offset: 1px; }
-.sb-item.active { background: rgba(255, 255, 255, .14); color: #fff; font-weight: 600; }
+.sb-item { isolation: isolate; }
+.sb-item.active { color: #fff; font-weight: 600; }
+.sb-item.active:hover { background: transparent; }
+.sb-active-bg { position: absolute; inset: 0; z-index: -1; border-radius: 10px; background: rgba(255, 255, 255, .14); }
+.sb-item svg { transition: transform .18s ease, color .18s ease; }
+.sb-item:hover svg { transform: scale(1.12); }
+.sb-item:active svg { transform: scale(.94); }
 .sb-item.active svg { color: #8fe0ad; }
 .sb.collapsed .sb-item { justify-content: center; padding: 0; gap: 0; }
 

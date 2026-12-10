@@ -7,6 +7,7 @@ import {
   formatKg, mediumDate, niceMax, sameCoverage, shortDate, totalOf, type SeriesPoint,
 } from './dashboardData'
 import { Breakdown, Coverage, DeltaBadge } from './resultParts'
+import { CountUp, pageMotion } from './motionKit'
 import './dashboard.css'
 
 const HISTORY_WINDOW = 12
@@ -31,7 +32,7 @@ export function Dashboard({ setView }: { setView: Navigate }) {
   }
   useEffect(() => { void load() }, [])
 
-  return <motion.div className="page dash" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+  return <motion.div className="page dash" {...pageMotion}>
     {loading ? (
       <div className="empty-card loading-state" role="status">
         <div className="state-icon loading-spin"><Loader2 size={30} /></div>
@@ -116,9 +117,9 @@ function Overview({ items, setView }: { items: Calculation[]; setView: Navigate 
     </motion.div>
 
     <div className="dash-stats">
-      <motion.section className="dash-card dash-hero" variants={item} aria-label="Latest monthly footprint">
+      <motion.section className="dash-card dash-hero dash-lift" variants={item} whileHover={{ y: -3 }} aria-label="Latest monthly footprint">
         <span className="dash-label">Latest monthly footprint</span>
-        <strong className="dash-value">{formatKg(totalOf(latest))} <small>kgCO₂</small></strong>
+        <strong className="dash-value"><CountUp value={totalOf(latest)} /> <small>kgCO₂</small></strong>
         <div className="dash-hero-foot">
           {previous === null
             ? <span className="dash-note">Your first calculation — add another to see change.</span>
@@ -147,11 +148,11 @@ function Overview({ items, setView }: { items: Calculation[]; setView: Navigate 
           <button className="dash-link" onClick={() => setView('history')}>View all <ArrowRight size={14} /></button>
         </div>
         <ul>
-          {items.slice(0, 3).map((calc) => <li key={calc.id}>
+          {items.slice(0, 3).map((calc, index) => <motion.li key={calc.id} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.35 + index * 0.07 }}>
             <span className="history-icon"><BarChart3 size={16} /></span>
             <div><strong>{mediumDate(calc.created_at)}</strong><span>{calc.result.total_is_partial ? 'Partial calculation' : 'Complete for supplied inputs'}</span></div>
             <b>{formatKg(totalOf(calc), 2)} <small>kgCO₂</small></b>
-          </li>)}
+          </motion.li>)}
         </ul>
       </motion.section>
       <motion.section className="dash-card" variants={item} aria-labelledby="dash-coverage-title"><Coverage result={latest.result} titleId="dash-coverage-title" /></motion.section>
@@ -164,10 +165,10 @@ function CategoryStat({ categoryKey, icon, latest, previous, series, variants }:
   const value = categoryEmissions(latest.result, categoryKey)
   const status = latest.result.categories[categoryKey]?.status ?? 'not_provided'
   const change = previous ? compareValues(value, categoryEmissions(previous.result, categoryKey)) : null
-  return <motion.section className="dash-card dash-stat" variants={variants} aria-label={`${meta.label} emissions`}>
+  return <motion.section className="dash-card dash-stat dash-lift" variants={variants} whileHover={{ y: -3 }} aria-label={`${meta.label} emissions`}>
     <span className="dash-label"><span className="dash-stat-icon" style={{ color: meta.color }}>{icon}</span>{meta.label}</span>
     {value !== null
-      ? <strong className="dash-value">{formatKg(value)} <small>kgCO₂</small></strong>
+      ? <strong className="dash-value"><CountUp value={value} /> <small>kgCO₂</small></strong>
       : <strong className="dash-value dash-value-empty">{status === 'not_calculated' ? 'Not calculated' : 'Not provided'}</strong>}
     <div className="dash-stat-foot">
       <span className="dash-note">{meta.scope}</span>
@@ -184,7 +185,7 @@ function Sparkline({ values, color }: { values: (number | null)[]; color: string
   const max = Math.max(...known.map((point) => point.value)) || 1
   const step = width / Math.max(1, values.length - 1)
   const path = known.map((point, i) => `${i === 0 ? 'M' : 'L'}${(point.index * step).toFixed(1)},${(height - 3 - (point.value / max) * (height - 6)).toFixed(1)}`).join(' ')
-  return <svg className="dash-spark" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true"><path d={path} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>
+  return <svg className="dash-spark" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true"><motion.path d={path} fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9, delay: 0.35, ease: 'easeOut' }} /></svg>
 }
 
 function TrendChart({ points }: { points: SeriesPoint[] }) {
@@ -203,7 +204,7 @@ function TrendChart({ points }: { points: SeriesPoint[] }) {
   const summary = `Monthly footprint across ${points.length} calculations, from ${formatKg(points[0].total)} to ${formatKg(points[points.length - 1].total)} kgCO₂.`
   return <div className="dash-chart" onMouseLeave={() => setActive(null)}>
     <div className="dash-chart-readout" aria-live="polite">
-      <strong>{formatKg(activePoint.total)} <small>kgCO₂</small></strong>
+      <motion.strong key={shown} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18 }}>{formatKg(activePoint.total)} <small>kgCO₂</small></motion.strong>
       <span>{mediumDate(activePoint.createdAt)}{active === null ? ' · latest' : ''}</span>
     </div>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
@@ -212,11 +213,13 @@ function TrendChart({ points }: { points: SeriesPoint[] }) {
         <line x1={padL} x2={W - padR} y1={y(yMax * t)} y2={y(yMax * t)} className="dash-grid-line" />
         <text x={padL - 10} y={y(yMax * t) + 4} textAnchor="end" className="dash-axis">{formatKg(yMax * t, 0)}</text>
       </g>)}
-      <path d={area} fill={`url(#${gradientId})`} />
-      <path d={line} fill="none" className="dash-line" />
+      <motion.path d={area} fill={`url(#${gradientId})`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, delay: 0.5 }} />
+      <motion.path d={line} fill="none" className="dash-line" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1, delay: 0.15, ease: 'easeInOut' }} />
       {points.map((point, i) => <g key={point.id}>
         {(i % labelEvery === 0 || i === points.length - 1) && <text x={x(i)} y={H - 8} textAnchor={i === 0 ? 'start' : i === points.length - 1 ? 'end' : 'middle'} className="dash-axis">{shortDate(point.createdAt)}</text>}
-        <circle cx={x(i)} cy={y(point.total)} r={i === shown ? 5.5 : 3.5} className={i === shown ? 'dash-dot active' : 'dash-dot'} />
+        <motion.g initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.25 + (i / Math.max(1, points.length - 1)) * 0.9, type: 'spring', stiffness: 420, damping: 18 }} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <circle cx={x(i)} cy={y(point.total)} r={i === shown ? 5.5 : 3.5} className={i === shown ? 'dash-dot active' : 'dash-dot'} />
+        </motion.g>
         <rect x={x(i) - innerW / (points.length - 1) / 2} y={padT} width={innerW / (points.length - 1)} height={innerH} fill="transparent" onMouseEnter={() => setActive(i)} />
       </g>)}
       {active !== null && <line x1={x(active)} x2={x(active)} y1={padT} y2={padT + innerH} className="dash-cursor" />}

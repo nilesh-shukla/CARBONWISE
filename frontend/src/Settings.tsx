@@ -4,6 +4,7 @@ import { CalendarDays, Check, Clock3, Download, ExternalLink, FileJson, FileSpre
 import { api, type User } from './api'
 import { FACTORS } from './Landing'
 import { downloadFile, exportFilename, fetchAllCalculations, toCsv, toJson } from './settingsExport'
+import { pageMotion } from './motionKit'
 import './settings.css'
 
 type ExportState = { kind: 'idle' } | { kind: 'busy'; format: 'csv' | 'json' } | { kind: 'done'; count: number; format: 'csv' | 'json' } | { kind: 'error'; message: string }
@@ -30,7 +31,7 @@ export function Settings({ user, onLogout }: { user: User; onLogout: () => Promi
 
   const busy = exportState.kind === 'busy'
 
-  return <motion.div className="page settings" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+  return <motion.div className="page settings" {...pageMotion}>
     <div className="dash-toolbar">
       <div>
         <p className="eyebrow">Account</p>
@@ -64,8 +65,8 @@ export function Settings({ user, onLogout }: { user: User; onLogout: () => Promi
           </button>
         </div>
         <div aria-live="polite">
-          {exportState.kind === 'done' && <p className="set-status ok"><Check size={14} /> Exported {exportState.count} {exportState.count === 1 ? 'calculation' : 'calculations'} as {exportState.format.toUpperCase()}.</p>}
-          {exportState.kind === 'error' && <p className="set-status error" role="alert">{exportState.message}</p>}
+          {exportState.kind === 'done' && <motion.p key={`${exportState.format}-${exportState.count}`} className="set-status ok" initial={{ opacity: 0, y: 6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 26 }}><Check size={14} /> Exported {exportState.count} {exportState.count === 1 ? 'calculation' : 'calculations'} as {exportState.format.toUpperCase()}.</motion.p>}
+          {exportState.kind === 'error' && <motion.p className="set-status error" role="alert" initial={{ opacity: 0 }} animate={{ opacity: 1, x: [0, -5, 5, -2, 2, 0] }} transition={{ duration: 0.4 }}>{exportState.message}</motion.p>}
         </div>
         <p className="set-footnote">The file is created in your browser. Blank cells mean an activity wasn’t provided; 0 means you entered zero.</p>
       </motion.section>

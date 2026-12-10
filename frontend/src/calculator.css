@@ -40,9 +40,12 @@
 .calc-seg { display: inline-flex; background: #eef2ee; border-radius: 9px; padding: 3px; gap: 2px; }
 .calc-seg button { border: 0; background: transparent; color: #4f6259; font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 7px; }
 .calc-seg button:hover { transform: none; box-shadow: none; color: var(--forest); }
-.calc-seg button[aria-pressed='true'] { background: #fff; color: var(--forest); box-shadow: 0 1px 3px rgba(21, 61, 50, .14); }
-.calc-seg button:focus { background: inherit; }
-.calc-seg button[aria-pressed='true']:focus { background: #fff; }
+.calc-seg button { position: relative; isolation: isolate; transition: color .18s ease; }
+.calc-seg button[aria-pressed='true'] { color: var(--forest); }
+.calc-seg button:focus { background: transparent; }
+.calc-seg-thumb { position: absolute; inset: 0; z-index: -1; border-radius: 7px; background: #fff; box-shadow: 0 1px 3px rgba(21, 61, 50, .14); }
+.calc-seg-label { position: relative; }
+.calc-preview-icon { display: inline-flex; }
 
 /* Transport fuels (collapsible) */
 .calc-fuels { padding: 0; }

@@ -141,3 +141,21 @@
   .dash-stats { grid-template-columns: 1fr; }
   .dash-hero .dash-value { font-size: 34px; }
 }
+
+/* ───────── Shared micro-interactions (all pages) ───────── */
+.dash-card { transition: box-shadow .25s ease, border-color .25s ease; }
+.dash-card:hover { box-shadow: 0 10px 28px rgba(21, 61, 50, .08); }
+.button svg.lucide-arrow-right, .dash-link svg.lucide-arrow-right { transition: transform .2s ease; }
+.button:hover svg.lucide-arrow-right, .dash-link:hover svg.lucide-arrow-right { transform: translateX(3px); }
+.dash-step-icon, .set-export-icon, .calc-field-icon { transition: transform .25s cubic-bezier(.34, 1.56, .64, 1); }
+.dash-steps li:hover .dash-step-icon { transform: translateY(-3px) rotate(-6deg); }
+.set-export-option:hover:not(:disabled) .set-export-icon { transform: scale(1.1) rotate(-4deg); }
+.calc-field:focus-within .calc-field-icon { transform: scale(1.12); }
+.set-factors li { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.set-factors li:not(.pending):hover { transform: translateY(-2px); border-color: #b9d6c4; box-shadow: 0 8px 20px rgba(21, 61, 50, .07); }
+.hist-row .hist-chevron { transition: transform .25s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .dash-card, .button svg, .dash-step-icon, .set-export-icon, .calc-field-icon, .set-factors li, .sb-item svg { transition: none !important; }
+  .button:hover svg.lucide-arrow-right, .dash-link:hover svg.lucide-arrow-right, .dash-steps li:hover .dash-step-icon,
+  .set-export-option:hover:not(:disabled) .set-export-icon, .calc-field:focus-within .calc-field-icon, .set-factors li:hover, .sb-item:hover svg { transform: none !important; }
+}
