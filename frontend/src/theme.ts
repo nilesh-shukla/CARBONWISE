@@ -47,7 +47,7 @@ export function useTheme() {
   return { pref: current, theme, setPref: setThemePref }
 }
 
-/** Applies the theme to <html> while the workspace is mounted; the public landing page stays light. */
+/** Applies the theme to <html> while the calling component (the App root) is mounted. */
 export function useApplyTheme(theme: Theme) {
   // Layout effect so a dark page never flashes light on first paint.
   useLayoutEffect(() => {

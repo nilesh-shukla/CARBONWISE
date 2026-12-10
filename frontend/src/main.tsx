@@ -25,6 +25,9 @@ export function App() {
   const [user, setUser] = useState<User | null>(null)
   const [view, setView] = useState<View>('home')
   const [booting, setBooting] = useState(true)
+  // Theme applies everywhere: splash, landing, sign-in dialog and workspace.
+  const { theme } = useTheme()
+  useApplyTheme(theme)
   const [mobileOpen, setMobileOpen] = useState(false)
   const [logoutError, setLogoutError] = useState('')
   useEffect(() => {
@@ -78,8 +81,6 @@ export function Workspace({ user, view, setView, onLogout, logoutError, mobileOp
   const wasMobileOpen = useRef(false)
   const sidebarHidden = isMobile && !mobileOpen
   const page: WorkspaceView = view === 'home' ? 'dashboard' : view
-  const { theme } = useTheme()
-  useApplyTheme(theme)
   useEffect(() => {
     if (!window.matchMedia) return
     const media = window.matchMedia('(max-width: 800px)')

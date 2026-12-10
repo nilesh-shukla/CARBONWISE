@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { AppHeader } from './Shell'
 import { Settings } from './Settings'
+import { Landing } from './Landing'
 import { setThemePref, useApplyTheme, useTheme } from './theme'
 
 vi.mock('./api', () => ({ api: { history: vi.fn() } }))
@@ -44,6 +45,13 @@ describe('theme', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Dark' }))
     expect(screen.getByRole('button', { name: 'Dark' }).getAttribute('aria-pressed')).toBe('true')
+    expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+
+  it('can be switched from the public landing page', () => {
+    act(() => setThemePref('light'))
+    render(<Themed><Landing onAuth={() => {}} /></Themed>)
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }))
     expect(document.documentElement.dataset.theme).toBe('dark')
   })
 })
