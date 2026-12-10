@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AnimatePresence } from 'framer-motion'
+import { AnimatePresence, MotionConfig } from 'framer-motion'
 import { Leaf, LogOut } from 'lucide-react'
 import { api, User, refresh } from './api'
 import { Landing } from './Landing'
@@ -100,7 +100,7 @@ export function Workspace({ user, view, setView, onLogout, logoutError, mobileOp
   function toggleCollapsed() {
     setCollapsed((value) => { saveCollapsed(!value); return !value })
   }
-  return <div className="app-shell">
+  return <MotionConfig reducedMotion="user"><div className="app-shell">
     <Sidebar ref={sidebarRef} view={page} setView={setView} onLogout={requestLogout} collapsed={collapsed && !isMobile} onToggleCollapsed={toggleCollapsed} hidden={sidebarHidden} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
     {isMobile && mobileOpen && <div className="sb-backdrop" aria-hidden="true" onClick={() => setMobileOpen(false)} />}
     <main className="workspace">
@@ -114,7 +114,7 @@ export function Workspace({ user, view, setView, onLogout, logoutError, mobileOp
         onCancel={() => setConfirmingLogout(false)}
         onConfirm={async () => { await onLogout(); setConfirmingLogout(false) }} />}
     </AnimatePresence>
-  </div>
+  </div></MotionConfig>
 }
 
 const rootElement = document.getElementById('root')

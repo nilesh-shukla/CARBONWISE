@@ -5,6 +5,7 @@ import { api, type Calculation, type CalculationInput, type CalculationResult } 
 import { CYLINDER_SIZES, EMPTY_FORM, buildInput, formFromInput, monthlyAmounts, previewStatus, type FieldKey, type FormState, type Parsed, type PreviewStatus } from './calculatorForm'
 import { compareValues, formatKg, mediumDate, sameCoverage, totalOf, type Change } from './dashboardData'
 import { Breakdown, Coverage, DeltaBadge } from './resultParts'
+import { CountUp, pageMotion } from './motionKit'
 import './calculator.css'
 
 type Navigate = (view: 'dashboard' | 'history') => void
@@ -67,7 +68,7 @@ export function Calculator({ setView }: { setView: Navigate }) {
 
   const fuelsFilled = (['petrol', 'diesel'] as const).filter((key) => amounts[key].kind !== 'blank').length
 
-  return <motion.div className="page calc" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+  return <motion.div className="page calc" {...pageMotion}>
     <div className="dash-toolbar">
       <div>
         <p className="eyebrow">Monthly · India</p>
@@ -136,7 +137,7 @@ export function Calculator({ setView }: { setView: Navigate }) {
           {(['electricity', 'lpg', 'petrol', 'diesel'] as FieldKey[]).map((key) => <PreviewRow key={key} field={key} parsed={amounts[key]} />)}
         </ul>
         <div className="calc-region"><MapPin size={14} /><span>Region <b>India</b> · national grid factor (CEA)</span></div>
-        {error && <div className="error" role="alert">{error}</div>}
+        {error && <motion.div key={error} className="error" role="alert" initial={{ opacity: 0 }} animate={{ opacity: 1, x: [0, -6, 6, -3, 3, 0] }} transition={{ duration: 0.4 }}>{error}</motion.div>}
         <button className="button dark full large" disabled={busy}>{busy ? <><Loader2 size={16} className="button-spinner" /> Calculating…</> : <>Calculate &amp; save <ArrowRight size={16} /></>}</button>
         <p className="calc-privacy"><ShieldCheck size={14} /> Saved privately to your history. Only you can see it.</p>
       </aside>
@@ -154,12 +155,16 @@ function SectionHead({ num, title, text, titleId }: { num: string; title: string
 }
 
 function derivedText(parsed: Parsed, unit: string) {
-  return parsed.kind === 'value' ? <p className="calc-derived">= <b>{formatKg(parsed.value, parsed.value % 1 === 0 ? 0 : 2)}</b> {unit}</p> : null
+  return parsed.kind === 'value' ? <motion.p className="calc-derived" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>= <b>{formatKg(parsed.value, parsed.value % 1 === 0 ? 0 : 2)}</b> {unit}</motion.p> : null
 }
 
 function Segmented<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (value: T) => void }) {
+  const thumbId = useId()
   return <div className="calc-seg" role="group" aria-label={label}>
-    {options.map((option) => <button type="button" key={option.value} aria-pressed={option.value === value} onClick={() => onChange(option.value)}>{option.label}</button>)}
+    {options.map((option) => <button type="button" key={option.value} aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
+      {option.value === value && <motion.span layoutId={`seg-${thumbId}`} className="calc-seg-thumb" aria-hidden="true" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+      <span className="calc-seg-label">{option.label}</span>
+    </button>)}
   </div>
 }
 
@@ -199,7 +204,7 @@ const PREVIEW: Record<PreviewStatus, { icon: ReactNode; text: string }> = {
 function PreviewRow({ field, parsed }: { field: FieldKey; parsed: Parsed }) {
   const status = previewStatus(field, parsed)
   return <li className={`calc-preview-row ${status}`}>
-    <span className="calc-preview-icon">{PREVIEW[status].icon}</span>
+    <motion.span key={status} className="calc-preview-icon" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 20 }}>{PREVIEW[status].icon}</motion.span>
     <span className="calc-preview-name">{FIELD_LABEL[field]}{parsed.kind === 'value' && <em> {formatKg(parsed.value, parsed.value % 1 === 0 ? 0 : 2)} {FIELD_UNIT[field]}</em>}</span>
     <span className="calc-preview-status">{PREVIEW[status].text}</span>
   </li>
@@ -210,7 +215,7 @@ function PreviewRow({ field, parsed }: { field: FieldKey; parsed: Parsed }) {
 function ResultView({ saved, previous, onEdit, onNew, setView }: { saved: Calculation; previous: Calculation | null; onEdit: () => void; onNew: () => void; setView: Navigate }) {
   const comparable = previous !== null && sameCoverage(saved.result, previous.result)
   const change = comparable ? compareValues(totalOf(saved), totalOf(previous)) : null
-  return <motion.div className="page calc" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+  return <motion.div className="page calc" {...pageMotion}>
     <div className="dash-toolbar">
       <div>
         <p className="eyebrow calc-saved"><CheckCircle2 size={14} /> Saved to your history · {mediumDate(saved.created_at)}</p>
@@ -235,9 +240,9 @@ export function ResultCard({ result, change = null, input }: { result: Calculati
     ['Petrol', input.petrol_litres_per_month, 'L'], ['Diesel', input.diesel_litres_per_month, 'L'],
   ] as const).filter(([, value]) => value !== undefined && value !== null) : []
   return <div className="calc-result">
-    <section className="dash-card dash-hero calc-result-hero" aria-label="Monthly footprint result">
+    <motion.section className="dash-card dash-hero calc-result-hero" aria-label="Monthly footprint result" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.35, ease: 'easeOut' }}>
       <span className="dash-label">Total for the activities you supplied</span>
-      <strong className="dash-value">{formatKg(result.total_emissions_kg_co2, 2)} <small>kgCO₂ / month</small></strong>
+      <strong className="dash-value"><CountUp value={result.total_emissions_kg_co2} digits={2} /> <small>kgCO₂ / month</small></strong>
       <div className="dash-hero-foot">
         {result.total_is_partial
           ? <span className="dash-partial"><AlertTriangle size={13} /> Partial — a supplied activity could not be calculated</span>
@@ -247,10 +252,10 @@ export function ResultCard({ result, change = null, input }: { result: Calculati
       {used.length > 0 && <ul className="calc-used" aria-label="Inputs used">
         {used.map(([label, value, unit]) => <li key={label}>{label} <b>{formatKg(value as number, (value as number) % 1 === 0 ? 0 : 2)} {unit}</b></li>)}
       </ul>}
-    </section>
+    </motion.section>
     <div className="calc-result-grid">
-      <section className="dash-card" aria-labelledby={`${ids}-breakdown`}><Breakdown result={result} titleId={`${ids}-breakdown`} subtitle="This calculation, by source" /></section>
-      <section className="dash-card" aria-labelledby={`${ids}-coverage`}><Coverage result={result} titleId={`${ids}-coverage`} subtitle="What this total includes" /></section>
+      <motion.section className="dash-card" aria-labelledby={`${ids}-breakdown`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.12, ease: 'easeOut' }}><Breakdown result={result} titleId={`${ids}-breakdown`} subtitle="This calculation, by source" /></motion.section>
+      <motion.section className="dash-card" aria-labelledby={`${ids}-coverage`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.2, ease: 'easeOut' }}><Coverage result={result} titleId={`${ids}-coverage`} subtitle="What this total includes" /></motion.section>
     </div>
   </div>
 }

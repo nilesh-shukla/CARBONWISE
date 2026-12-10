@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowRight, BarChart3, ChevronDown, ChevronLeft, Chevron
 import { api, type Calculation } from './api'
 import { CATEGORY_META, CATEGORY_KEYS, breakdown, compareValues, formatKg, sameCoverage, totalOf } from './dashboardData'
 import { Breakdown, Coverage, DeltaBadge } from './resultParts'
+import { pageMotion } from './motionKit'
 import './history.css'
 
 export const HISTORY_PAGE_SIZE = 20
@@ -39,7 +40,7 @@ export function History({ setView }: { setView?: Navigate }) {
   const hasOlder = items.length > HISTORY_PAGE_SIZE
   const groups = groupByMonth(visible)
 
-  return <motion.div className="page hist" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+  return <motion.div className="page hist" {...pageMotion}>
     <div className="dash-toolbar">
       <div>
         <p className="eyebrow">Private to your account</p>
@@ -73,10 +74,10 @@ export function History({ setView }: { setView?: Navigate }) {
       </div>
     ) : <>
       <div className="hist-groups">
-        {groups.map((group) => <section key={group.key} className="hist-group" aria-labelledby={`hist-${group.key}`}>
+        {groups.map((group) => <section key={`${offset}-${group.key}`} className="hist-group" aria-labelledby={`hist-${group.key}`}>
           <div className="hist-group-head"><h3 id={`hist-${group.key}`}>{group.label}</h3><span>{group.items.length} {group.items.length === 1 ? 'calculation' : 'calculations'}</span></div>
           <ul className="dash-card hist-list">
-            {group.items.map((calc) => <HistoryRow key={calc.id} calc={calc} older={items[items.indexOf(calc) + 1] ?? null} open={openId === calc.id} onToggle={() => setOpenId((id) => (id === calc.id ? null : calc.id))} />)}
+            {group.items.map((calc) => <HistoryRow key={calc.id} index={items.indexOf(calc)} calc={calc} older={items[items.indexOf(calc) + 1] ?? null} open={openId === calc.id} onToggle={() => setOpenId((id) => (id === calc.id ? null : calc.id))} />)}
           </ul>
         </section>)}
       </div>
@@ -106,14 +107,14 @@ export function groupByMonth(items: Calculation[]): MonthGroup[] {
   return groups
 }
 
-function HistoryRow({ calc, older, open, onToggle }: { calc: Calculation; older: Calculation | null; open: boolean; onToggle: () => void }) {
+function HistoryRow({ calc, index, older, open, onToggle }: { calc: Calculation; index: number; older: Calculation | null; open: boolean; onToggle: () => void }) {
   const reduce = useReducedMotion()
   const date = new Date(calc.created_at)
   const shares = breakdown(calc.result)
   const pending = CATEGORY_KEYS.filter((key) => calc.result.categories[key]?.status === 'not_calculated' || key in calc.result.excluded_categories)
   const change = older && sameCoverage(calc.result, older.result) ? compareValues(totalOf(calc), totalOf(older)) : null
   const panelId = `hist-panel-${calc.id}`
-  return <li className={`hist-item${open ? ' open' : ''}`}>
+  return <motion.li className={`hist-item${open ? ' open' : ''}`} initial={reduce ? false : { opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.28, delay: Math.min(index * 0.035, 0.4), ease: 'easeOut' }}>
     <button type="button" className="hist-row" aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
       <span className="hist-date">
         <strong>{date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</strong>
@@ -125,7 +126,7 @@ function HistoryRow({ calc, older, open, onToggle }: { calc: Calculation; older:
           {pending.map((key) => <span key={key} className="hist-chip pending"><Clock3 size={11} />{CATEGORY_META[key].label}</span>)}
           {shares.length === 0 && pending.length === 0 && <span className="hist-chip">No categories</span>}
         </span>
-        <span className="hist-bar" aria-hidden="true">{shares.map((row) => <i key={row.key} style={{ width: `${row.share}%`, background: row.color }} />)}</span>
+        <span className="hist-bar" aria-hidden="true">{shares.map((row) => <motion.i key={row.key} style={{ background: row.color }} initial={reduce ? false : { width: '0%' }} animate={{ width: `${row.share}%` }} transition={{ duration: 0.6, delay: Math.min(index * 0.035, 0.4) + 0.1, ease: 'easeOut' }} />)}</span>
       </span>
       <span className="hist-status">{calc.result.total_is_partial ? <span className="hist-partial">Partial</span> : <span className="hist-complete">Complete</span>}</span>
       <span className="hist-total">
@@ -145,7 +146,7 @@ function HistoryRow({ calc, older, open, onToggle }: { calc: Calculation; older:
         </div>
       </motion.div>}
     </AnimatePresence>
-  </li>
+  </motion.li>
 }
 
 function InputsUsed({ calc }: { calc: Calculation }) {

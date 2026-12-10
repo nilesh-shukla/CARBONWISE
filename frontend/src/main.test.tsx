@@ -269,7 +269,8 @@ describe('calculation result rendering', () => {
     const { container } = render(<ResultCard result={result()} />)
 
     const bar = container.querySelector('.dash-stack i')
-    expect(bar?.getAttribute('style')).toContain('width: 0%')
+    // Bars animate from 0 to their share; with an all-zero total the share is 0, never NaN.
+    expect(bar?.getAttribute('style')).toMatch(/width: 0(%|px)?\b|width: 0;/)
     expect(bar?.getAttribute('style')).not.toContain('NaN')
   })
 })
