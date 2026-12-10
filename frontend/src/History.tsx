@@ -5,6 +5,7 @@ import { api, type Calculation } from './api'
 import { CATEGORY_META, CATEGORY_KEYS, breakdown, compareValues, formatKg, sameCoverage, totalOf } from './dashboardData'
 import { Breakdown, Coverage, DeltaBadge } from './resultParts'
 import { pageMotion } from './motionKit'
+import { HistorySkeleton, StateCard } from './pageStates'
 import './history.css'
 
 export const HISTORY_PAGE_SIZE = 20
@@ -51,27 +52,20 @@ export function History({ setView }: { setView?: Navigate }) {
     </div>
 
     {loading ? (
-      <div className="empty-card loading-state" role="status">
-        <div className="state-icon loading-spin"><Loader2 size={30} /></div>
-        <p>Loading your calculation history…</p>
-        <div className="skeleton-list"><div className="skeleton-row" /><div className="skeleton-row" /><div className="skeleton-row" /></div>
-      </div>
+      <HistorySkeleton label="Loading your calculation history…" />
     ) : error ? (
-      <div className="empty-card error-state">
-        <div className="state-icon error-icon"><AlertTriangle size={28} /></div>
-        <h3>Could not load history</h3>
+      <StateCard art="error" title="Could not load history" action={<button className="button outline" onClick={() => { void loadPage(offset) }}><RefreshCw size={15} /> Retry</button>}>
+        <p>We couldn’t reach your saved calculations. Check your connection and try again.</p>
         <p className="error" role="alert">{error}</p>
-        <button className="button outline" onClick={() => { void loadPage(offset) }}><RefreshCw size={15} /> Retry</button>
-      </div>
+      </StateCard>
     ) : visible.length === 0 ? (
-      <div className="dash-card hist-empty">
-        <div className="feature-icon"><BarChart3 /></div>
-        <h3>{offset === 0 ? 'No calculations yet' : 'No more calculations'}</h3>
-        <p className="muted">{offset === 0 ? 'Your saved snapshots will appear here, so you can see how your footprint changes month to month.' : 'You have reached the end of your calculation history.'}</p>
-        {offset === 0
-          ? setView && <button className="button dark" onClick={() => setView('calculator')}>Calculate my footprint <ArrowRight size={16} /></button>
-          : <button className="button outline" onClick={() => { void loadPage(Math.max(0, offset - HISTORY_PAGE_SIZE)) }}><ChevronLeft size={15} /> Newer calculations</button>}
-      </div>
+      offset === 0
+        ? <StateCard art="empty" title="No calculations yet" action={setView && <button className="button dark" onClick={() => setView('calculator')}>Calculate my footprint <ArrowRight size={16} /></button>}>
+          <p>Your saved snapshots will appear here, so you can see how your footprint changes month to month.</p>
+        </StateCard>
+        : <StateCard art="done" title="No more calculations" action={<button className="button outline" onClick={() => { void loadPage(Math.max(0, offset - HISTORY_PAGE_SIZE)) }}><ChevronLeft size={15} /> Newer calculations</button>}>
+          <p>You have reached the end of your calculation history.</p>
+        </StateCard>
     ) : <>
       <div className="hist-groups">
         {groups.map((group) => <section key={`${offset}-${group.key}`} className="hist-group" aria-labelledby={`hist-${group.key}`}>

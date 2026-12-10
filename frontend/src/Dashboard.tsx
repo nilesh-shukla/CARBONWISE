@@ -8,6 +8,7 @@ import {
 } from './dashboardData'
 import { Breakdown, Coverage, DeltaBadge } from './resultParts'
 import { CountUp, pageMotion } from './motionKit'
+import { DashboardSkeleton, StateArt, StateCard } from './pageStates'
 import './dashboard.css'
 
 const HISTORY_WINDOW = 12
@@ -34,18 +35,12 @@ export function Dashboard({ setView }: { setView: Navigate }) {
 
   return <motion.div className="page dash" {...pageMotion}>
     {loading ? (
-      <div className="empty-card loading-state" role="status">
-        <div className="state-icon loading-spin"><Loader2 size={30} /></div>
-        <p>Loading your latest calculation…</p>
-        <div className="skeleton-grid"><div className="skeleton-card" /><div className="skeleton-card" /><div className="skeleton-card" /></div>
-      </div>
+      <DashboardSkeleton label="Loading your latest calculation…" />
     ) : error ? (
-      <div className="empty-card error-state">
-        <div className="state-icon error-icon"><AlertTriangle size={28} /></div>
-        <h3>Could not load your dashboard</h3>
+      <StateCard art="error" title="Could not load your dashboard" action={<button className="button outline" onClick={() => { void load() }}><RefreshCw size={15} /> Retry</button>}>
+        <p>We couldn’t reach your saved calculations. Check your connection and try again.</p>
         <p className="error" role="alert">{error}</p>
-        <button className="button outline" onClick={() => { void load() }}><RefreshCw size={15} /> Retry</button>
-      </div>
+      </StateCard>
     ) : items.length === 0 ? <WelcomeCard onStart={() => setView('calculator')} /> : <Overview items={items} setView={setView} />}
   </motion.div>
 }
@@ -75,6 +70,7 @@ function WelcomeCard({ onStart }: { onStart: () => void }) {
       <p className="muted">A two-minute calculation gives you a clear, honest starting point for your household’s monthly CO₂.</p>
       <button className="button dark large" onClick={onStart}>Calculate my footprint <ArrowRight size={16} /></button>
     </motion.div>
+    <div className="dash-welcome-art"><StateArt kind="empty" /></div>
     <ol className="dash-steps">
       {steps.map((step, index) => <motion.li key={step.title} variants={item}>
         <span className="dash-step-icon">{step.icon}</span>

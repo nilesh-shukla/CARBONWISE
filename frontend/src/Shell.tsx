@@ -1,7 +1,8 @@
 import { forwardRef, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type RefObject } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { BarChart3, CalendarDays, ChevronDown, CircleUserRound, Gauge, Globe2, Leaf, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon, Sparkles, X, type LucideIcon } from 'lucide-react'
+import { BarChart3, Calculator, CalendarDays, ChevronDown, CircleUserRound, Gauge, Globe2, Leaf, LogOut, Menu, Moon, PanelLeftClose, PanelLeftOpen, Settings as SettingsIcon, Sparkles, Sun, X, type LucideIcon } from 'lucide-react'
 import type { User } from './api'
+import { useTheme } from './theme'
 import './shell.css'
 
 export type WorkspaceView = 'dashboard' | 'calculator' | 'history' | 'settings'
@@ -86,6 +87,45 @@ export const Sidebar = forwardRef<HTMLElement, SidebarProps>(function Sidebar({ 
   </aside>
 })
 
+/* ───────────── Mobile tab bar ───────────── */
+
+const TABS: { view: WorkspaceView; label: string; icon: LucideIcon }[] = [
+  { view: 'dashboard', label: 'Overview', icon: Gauge },
+  { view: 'calculator', label: 'New', icon: Calculator },
+  { view: 'history', label: 'History', icon: BarChart3 },
+  { view: 'settings', label: 'Settings', icon: CircleUserRound },
+]
+
+/** Thumb-reachable navigation on phones; the drawer stays available from the header.
+    The current page is shown by its icon popping up (no highlight box). */
+export function MobileTabBar({ view, setView }: { view: WorkspaceView; setView: (view: WorkspaceView) => void }) {
+  return <nav className="tabbar" aria-label="Quick navigation">
+    {TABS.map(({ view: target, label, icon: Icon }) => {
+      const active = view === target
+      return <button type="button" key={target} className={`tabbar-item${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined} onClick={() => setView(target)}>
+        <motion.span className="tabbar-icon" initial={false} animate={active ? { y: -6, scale: 1.2 } : { y: 0, scale: 1 }} whileTap={{ scale: active ? 1.08 : 0.88 }}
+          transition={{ type: 'spring', stiffness: 520, damping: 15 }}>
+          <Icon aria-hidden="true" />
+        </motion.span>
+        <span className="tabbar-label">{label}</span>
+      </button>
+    })}
+  </nav>
+}
+
+/* ───────────── Theme toggle ───────────── */
+
+function ThemeToggle() {
+  const { theme, setPref } = useTheme()
+  const dark = theme === 'dark'
+  const Icon = dark ? Sun : Moon
+  return <button type="button" className="hd-theme" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} title={dark ? 'Light theme' : 'Dark theme'} onClick={() => setPref(dark ? 'light' : 'dark')}>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.span key={theme} className="hd-theme-icon" initial={{ rotate: -90, scale: 0.4, opacity: 0 }} animate={{ rotate: 0, scale: 1, opacity: 1 }} exit={{ rotate: 90, scale: 0.4, opacity: 0 }} transition={{ duration: 0.2 }}><Icon size={17} aria-hidden="true" /></motion.span>
+    </AnimatePresence>
+  </button>
+}
+
 /* ───────────── Header ───────────── */
 
 type HeaderProps = {
@@ -114,6 +154,7 @@ export function AppHeader({ view, user, mobileOpen, onOpenMenu, menuButtonRef, o
     <div className="hd-right">
       <span className="hd-chip hd-date"><CalendarDays size={14} aria-hidden="true" />{today}</span>
       <span className="hd-chip hd-scope" title="Footprints are monthly, CO₂ only, using Indian grid data"><Globe2 size={14} aria-hidden="true" />CO₂ · Monthly · India</span>
+      <ThemeToggle />
       <UserMenu user={user} onSettings={onSettings} onLogout={onLogout} />
     </div>
   </header>
